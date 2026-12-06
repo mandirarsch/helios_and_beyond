@@ -1,0 +1,20 @@
+{
+  "name": "astro-journal",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "An adaptive-theme astronomy blog & research journal with citations, sky events, and captures.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "social": "node scripts/generate-social.mjs",
+    "auto:fetch": "node scripts/auto-fetch-astronomy.mjs",
+    "auto:dry": "node scripts/auto-fetch-astronomy.mjs --dry-run",
+    "auto:social": "node scripts/autopost-social.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.11",
+    "astro": "^5.4.0"
+  }
+}

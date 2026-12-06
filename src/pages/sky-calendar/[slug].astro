@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SkyPhenomenonCanvas from '../../components/SkyPhenomenonCanvas.astro';
+import skyEvents from '../../data/skyEvents.json';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return skyEvents.map((event) => ({
+    params: { slug: event.slug },
+    props: { event },
+  }));
+}
+
+const { event } = Astro.props;
+const others = skyEvents.filter((e) => e.slug !== event.slug).slice(0, 3);
+---
+
+<BaseLayout
+  title={`${event.title} — Science & History`}
+  description={event.overview}
+  articleTheme={{
+    mode: 'dark',
+    heroLayout: 'minimal',
+    autoFromImage: false,
+    background: '#091126',
+    surface: '#111d3d',
+    accent: event.accent ?? '#93c5fd',
+    fontStyle: 'editorial',
+  }}
+>
+  <SkyPhenomenonCanvas
+    effect={(event.effect ?? 'meteor-shower') as 'meteor-shower' | 'aurora' | 'solstice' | 'planet' | 'eclipse'}
+    accent={event.accent}
+  />
+
+  <article class="container-narrow event-detail">
+    <div class="top-row">
+      <a href={withBase('/sky-calendar')} class="pill pill-subtle">← All Sky Events</a>
+      <span class="pill">{event.type}</span>
+    </div>
+
+    <h1 class="detail-title">{event.title}</h1>
+    <p class="detail-overview">{event.overview}</p>
+
+    <!-- Quick Spec Ledger -->
+    <dl class="panel spec-ledger">
+      <div>
+        <dt class="mono">Viewing Window</dt>
+        <dd>{event.window}</dd>
+      </div>
+      <div>
+        <dt class="mono">Visibility</dt>
+        <dd>{event.visibility}</dd>
+      </div>
+      <div>
+        <dt class="mono">Origin / Parent Body</dt>
+        <dd>{event.parentBody}</dd>
+      </div>
+      <div>
+        <dt class="mono">Peak Highlight</dt>
+        <dd>{event.peakMetric}</dd>
+      </div>
+    </dl>
+
+    <!-- Why It Happens -->
+    <section class="detail-section">
+      <span class="kicker">The Astrophysics</span>
+      <h2>Why Is It Happening?</h2>
+      <p>{event.whyItHappens}</p>
+    </section>
+
+    <!-- History -->
+    <section class="detail-section">
+      <span class="kicker">Historical Record</span>
+      <h2>History of the Event</h2>
+      <p>{event.history}</p>
+    </section>
+
+    <!-- How to Observe -->
+    <section class="panel observe-box">
+      <span class="kicker">Field Guide</span>
+      <h2 style="margin: 0.45rem 0 0.9rem; border: none; padding: 0;">How to Observe & Capture It</h2>
+      <ul class="observe-list">
+        {event.howToObserve.map((tip: string) => (
+          <li>{tip}</li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Primary Sources -->
+    {event.sources && event.sources.length > 0 && (
+      <section class="detail-section">
+        <span class="kicker">References</span>
+        <h2>Sources & Further Reading</h2>
+        <ul class="source-list">
+          {event.sources.map((src: { title: string; url: string }) => (
+            <li>
+              <a href={src.url} target="_blank" rel="noreferrer">{src.title} ↗</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- Other Upcoming Events -->
+    <section style="margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+      <span class="kicker">Keep Exploring</span>
+      <h2 style="margin: 0.4rem 0 1.2rem;">More Upcoming Sky Events</h2>
+      <div class="other-grid">
+        {others.map((o) => (
+          <a href={withBase(`/sky-calendar/${o.slug}`)} class="panel other-card">
+            <div class="mono" style="font-size: 0.72rem; color: var(--accent);">{o.window}</div>
+            <div style="font-weight: 600; color: var(--text-primary); margin-top: 0.3rem;">
+              {o.title}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .event-detail {
+    padding-top: 3rem;
+  }
+  .top-row {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .detail-title {
+    font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+    margin-bottom: 0.85rem;
+  }
+  .detail-overview {
+    font-size: 1.16rem;
+    color: var(--text-secondary);
+    margin: 0 0 2rem;
+  }
+  .spec-ledger {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1.1rem;
+    padding: 1.4rem 1.55rem;
+    margin: 0 0 2.5rem;
+  }
+  .spec-ledger dt {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .spec-ledger dd {
+    margin: 0.25rem 0 0;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.94rem;
+  }
+  .detail-section {
+    margin-bottom: 2.4rem;
+  }
+  .detail-section h2 {
+    font-size: 1.8rem;
+    margin: 0.4rem 0 0.85rem;
+  }
+  .detail-section p {
+    font-size: 1.06rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+  .observe-box {
+    padding: 1.6rem 1.75rem;
+    margin: 2.2rem 0;
+    border-left: 3px solid var(--accent);
+  }
+  .observe-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-primary);
+  }
+  .observe-list li {
+    margin-bottom: 0.55rem;
+  }
+  .source-list {
+    padding-left: 1.25rem;
+    margin: 0;
+  }
+  .source-list li {
+    margin-bottom: 0.45rem;
+  }
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+  }
+  .other-card {
+    padding: 1.1rem 1.2rem;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .other-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+</style>

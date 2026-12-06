@@ -1,0 +1,155 @@
+---
+interface Source {
+  title: string;
+  authors: string;
+  journal: string;
+  year: number;
+  url: string;
+  doi?: string;
+  arxiv?: string;
+  bibtex?: string;
+}
+
+interface Props {
+  sources: Source[];
+}
+
+const { sources } = Astro.props;
+---
+
+{sources.length > 0 && (
+  <section class="citations-section panel" id="citations">
+    <div class="citations-header">
+      <div>
+        <span class="kicker">Primary Sources & Citations</span>
+        <h2 style="margin: 0.45rem 0 0; font-size: 1.55rem;">References & Data Links</h2>
+      </div>
+      <span class="mono" style="font-size: 0.82rem; color: var(--text-muted);">
+        {sources.length} {sources.length === 1 ? 'source' : 'sources'}
+      </span>
+    </div>
+
+    <ol class="citations-list">
+      {sources.map((src, idx) => (
+        <li class="citation-item">
+          <div class="citation-index mono">[{idx + 1}]</div>
+          <div class="citation-content">
+            <div class="citation-title">
+              <a href={src.url} target="_blank" rel="noreferrer">{src.title}</a>
+            </div>
+            <div class="citation-meta">
+              {src.authors} — <em>{src.journal}</em> ({src.year})
+            </div>
+            <div class="citation-links">
+              <a href={src.url} target="_blank" rel="noreferrer" class="pill pill-subtle">
+                Open Source ↗
+              </a>
+              {src.doi && (
+                <a
+                  href={`https://doi.org/${src.doi}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="pill pill-subtle mono"
+                >
+                  DOI: {src.doi}
+                </a>
+              )}
+              {src.arxiv && (
+                <a
+                  href={`https://arxiv.org/abs/${src.arxiv}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="pill pill-subtle mono"
+                >
+                  arXiv:{src.arxiv}
+                </a>
+              )}
+              {src.bibtex && (
+                <button
+                  type="button"
+                  class="pill copy-bibtex-btn"
+                  data-bibtex={src.bibtex}
+                >
+                  Copy BibTeX
+                </button>
+              )}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<script>
+  document.querySelectorAll('.copy-bibtex-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const bibtex = btn.getAttribute('data-bibtex') || '';
+      try {
+        await navigator.clipboard.writeText(bibtex);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied BibTeX ✓';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1800);
+      } catch {
+        btn.textContent = 'Copy failed';
+      }
+    });
+  });
+</script>
+
+<style>
+  .citations-section {
+    padding: 1.6rem;
+    margin-top: 3rem;
+  }
+  .citations-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .citations-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+  .citation-item {
+    display: grid;
+    grid-template-columns: 2.3rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .citation-index {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding-top: 0.1rem;
+  }
+  .citation-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+  .citation-meta {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.55rem;
+  }
+  .citation-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .copy-bibtex-btn {
+    cursor: pointer;
+    font-family: inherit;
+  }
+</style>

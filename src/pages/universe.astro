@@ -1,0 +1,438 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import cosmicObjects from '../data/cosmicObjects.json';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout
+  title="Objects of the Universe — Cosmic Atlas"
+  description="Explore stars, neutrinos, exoplanets, nebulae, black holes, galaxies, comets, and dark matter with original NASA/ESA imagery."
+  articleTheme={{
+    mode: 'dark',
+    heroLayout: 'minimal',
+    autoFromImage: false,
+    background: '#050816',
+    surface: '#0d1530',
+    accent: '#2dd4bf',
+    fontStyle: 'editorial',
+  }}
+>
+  <!-- PROMINENT 3D WARPED SPACETIME FABRIC & GRAVITY WELL BACKGROUND -->
+  <canvas id="universe-bg-canvas" class="universe-bg" aria-hidden="true"></canvas>
+
+  <section class="container universe-shell">
+    <!-- Open Cinematic Header Stage so the 3D Spacetime Fabric is prominently visible -->
+    <header class="universe-header">
+      <span class="pill">Cosmic Atlas · Interactive 3D Spacetime Stage</span>
+      <h1 class="universe-title">
+        Objects of the <em>Universe</em>
+      </h1>
+      <p class="universe-sub">
+        From nuclear-burning stars and ghostly cosmic neutrinos to event horizons and dark matter
+        halos—a visual, primary-source field guide to what fills spacetime.
+      </p>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter cosmic objects">
+        <button type="button" class="filter-btn is-active" data-group="all">All Objects ({cosmicObjects.length})</button>
+        <button type="button" class="filter-btn" data-group="stars">Stars &amp; Remnants</button>
+        <button type="button" class="filter-btn" data-group="worlds">Planets &amp; Worlds</button>
+        <button type="button" class="filter-btn" data-group="deep-sky">Deep Sky</button>
+        <button type="button" class="filter-btn" data-group="extreme">Extreme Gravity</button>
+        <button type="button" class="filter-btn" data-group="particles">Particles &amp; Dark Universe</button>
+      </div>
+    </header>
+
+    <!-- Airy 2-Column Executive Showcase Grid -->
+    <div class="objects-grid" id="objects-grid">
+      {cosmicObjects.map((obj) => (
+        <article
+          class="panel object-card"
+          data-group={obj.group}
+          style={`--obj-accent: ${obj.accent};`}
+        >
+          <div class="obj-media">
+            <img src={withBase(obj.image)} alt={obj.name} loading="lazy" />
+            <span class="obj-badge mono">{obj.groupLabel}</span>
+            <span class="obj-credit mono">{obj.credit}</span>
+          </div>
+
+          <div class="obj-body">
+            <h2 class="obj-name">{obj.name}</h2>
+            <p class="obj-tagline">{obj.tagline}</p>
+
+            <dl class="obj-stats">
+              {obj.stats.map((st) => (
+                <div>
+                  <dt class="mono">{st.label}</dt>
+                  <dd>{st.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div class="obj-detail">
+              <strong class="detail-label mono">WHAT IT IS</strong>
+              <p>{obj.whatItIs}</p>
+            </div>
+
+            <div class="obj-detail">
+              <strong class="detail-label mono">HOW IT FORMS</strong>
+              <p>{obj.howItForms}</p>
+            </div>
+
+            <div class="obj-mystery">
+              <strong class="detail-label mono" style="color: var(--obj-accent);">
+                OPEN MYSTERY
+              </strong>
+              <p>{obj.mystery}</p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('#objects-grid .object-card');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const grp = btn.getAttribute('data-group');
+      btns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      cards.forEach((card) => {
+        const cgrp = card.getAttribute('data-group');
+        (card as HTMLElement).style.display = grp === 'all' || cgrp === grp ? 'flex' : 'none';
+      });
+    });
+  });
+
+  // PROMINENT HIGH-CONTRAST 3D WARPED SPACETIME FABRIC + GRAVITY WELLS
+  const uCanvas = document.getElementById('universe-bg-canvas') as HTMLCanvasElement | null;
+  if (uCanvas) {
+    const uctx = uCanvas.getContext('2d');
+    let UW = 0, UH = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let umx = 0, umy = 0, ucx = 0, ucy = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      umx = e.clientX / window.innerWidth - 0.5;
+      umy = e.clientY / window.innerHeight - 0.5;
+    });
+
+    function resizeU() {
+      if (!uCanvas || !uctx) return;
+      UW = window.innerWidth;
+      UH = window.innerHeight;
+      uCanvas.width = UW * dpr;
+      uCanvas.height = UH * dpr;
+      uctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeU();
+    window.addEventListener('resize', resizeU);
+
+    function project(gx: number, gz: number, t: number) {
+      // Gravity well positioned visibly in upper-right/center + moving companion well
+      const w1x = 1.6 + Math.cos(t * 0.4) * 1.1;
+      const w1z = -0.6 + Math.sin(t * 0.4) * 0.9;
+      const w2x = -2.4 + Math.sin(t * 0.3) * 0.9;
+      const w2z = 1.2 + Math.cos(t * 0.3) * 0.8;
+
+      const d1 = Math.hypot(gx - w1x, gz - w1z);
+      const d2 = Math.hypot(gx - w2x, gz - w2z);
+      const wave = Math.sin(d1 * 2.4 - t * 2.4) * 0.22 * Math.exp(-d1 * 0.24);
+      const dip1 = -3.4 / (d1 * d1 + 0.72);
+      const dip2 = -2.1 / (d2 * d2 + 0.95);
+      const gy = dip1 + dip2 + wave;
+
+      const yaw = 0.34 + ucx * 0.45;
+      const pitch = 0.62 + ucy * 0.26;
+
+      const x1 = gx * Math.cos(yaw) - gz * Math.sin(yaw);
+      const z1 = gx * Math.sin(yaw) + gz * Math.cos(yaw);
+      const y2 = gy * Math.cos(pitch) - z1 * Math.sin(pitch);
+      const z2 = gy * Math.sin(pitch) + z1 * Math.cos(pitch);
+
+      const camDist = 11.5;
+      const scale = Math.min(UW, UH) * 0.95;
+      const persp = scale / Math.max(2.5, camDist - z2);
+      return {
+        x: UW * 0.56 + x1 * persp,
+        y: UH * 0.42 - y2 * persp,
+        dip: Math.abs(dip1 + dip2),
+      };
+    }
+
+    function drawU() {
+      if (!uctx) return;
+      const t = performance.now() * 0.001;
+      ucx += (umx - ucx) * 0.05;
+      ucy += (umy - ucy) * 0.05;
+
+      const bg = uctx.createLinearGradient(0, 0, 0, UH);
+      bg.addColorStop(0, '#040817');
+      bg.addColorStop(0.5, '#09142e');
+      bg.addColorStop(1, '#040712');
+      uctx.fillStyle = bg;
+      uctx.fillRect(0, 0, UW, UH);
+
+      // Luminous teal & indigo gravity-well backlight
+      const glow = uctx.createRadialGradient(UW * 0.64, UH * 0.36, 20, UW * 0.64, UH * 0.36, UW * 0.5);
+      glow.addColorStop(0, 'rgba(45, 212, 191, 0.26)');
+      glow.addColorStop(0.45, 'rgba(99, 102, 241, 0.16)');
+      glow.addColorStop(1, 'transparent');
+      uctx.fillStyle = glow;
+      uctx.fillRect(0, 0, UW, UH);
+
+      const N = 20;
+      const range = 6.6;
+      const step = (range * 2) / N;
+
+      // Grid lines along X (high-contrast glowing cyan & electric indigo)
+      for (let iz = 0; iz <= N; iz++) {
+        const gz = -range + iz * step;
+        uctx.beginPath();
+        let maxDip = 0;
+        for (let ix = 0; ix <= N; ix++) {
+          const gx = -range + ix * step;
+          const pt = project(gx, gz, t);
+          if (pt.dip > maxDip) maxDip = pt.dip;
+          if (ix === 0) uctx.moveTo(pt.x, pt.y);
+          else uctx.lineTo(pt.x, pt.y);
+        }
+        uctx.strokeStyle =
+          maxDip > 1.1
+            ? `rgba(45, 212, 191, ${Math.min(0.88, 0.42 + maxDip * 0.16)})`
+            : 'rgba(129, 140, 248, 0.42)';
+        uctx.lineWidth = maxDip > 1.1 ? 1.7 : 1.1;
+        uctx.stroke();
+      }
+
+      // Grid lines along Z
+      for (let ix = 0; ix <= N; ix++) {
+        const gx = -range + ix * step;
+        uctx.beginPath();
+        let maxDip = 0;
+        for (let iz = 0; iz <= N; iz++) {
+          const gz = -range + iz * step;
+          const pt = project(gx, gz, t);
+          if (pt.dip > maxDip) maxDip = pt.dip;
+          if (iz === 0) uctx.moveTo(pt.x, pt.y);
+          else uctx.lineTo(pt.x, pt.y);
+        }
+        uctx.strokeStyle =
+          maxDip > 1.1
+            ? `rgba(56, 189, 248, ${Math.min(0.88, 0.42 + maxDip * 0.16)})`
+            : 'rgba(129, 140, 248, 0.38)';
+        uctx.lineWidth = maxDip > 1.1 ? 1.7 : 1.1;
+        uctx.stroke();
+      }
+
+      // Glowing intersection nodes near the deep gravity wells
+      for (let ix = 0; ix <= N; ix += 2) {
+        for (let iz = 0; iz <= N; iz += 2) {
+          const pt = project(-range + ix * step, -range + iz * step, t);
+          if (pt.dip > 0.9) {
+            uctx.fillStyle = pt.dip > 2.0 ? '#fde68a' : '#5eead4';
+            uctx.beginPath();
+            uctx.arc(pt.x, pt.y, pt.dip > 2.0 ? 2.6 : 1.8, 0, Math.PI * 2);
+            uctx.fill();
+          }
+        }
+      }
+
+      requestAnimationFrame(drawU);
+    }
+    drawU();
+  }
+</script>
+
+<style>
+  .universe-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+  .universe-shell {
+    position: relative;
+    z-index: 2;
+    padding-top: 3.5rem;
+  }
+  .universe-header {
+    padding: 2.2rem 0 3.6rem;
+    max-width: 660px;
+  }
+  .universe-title {
+    font-size: clamp(2.5rem, 5.2vw, 4.1rem);
+    margin: 0.75rem 0 0.85rem;
+    color: #ffffff;
+    text-shadow: 0 8px 30px rgba(4, 8, 23, 0.85);
+  }
+  .universe-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .universe-sub {
+    font-size: 1.1rem;
+    color: #d6e2f2;
+    margin: 0 0 1.8rem;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.46rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(6, 12, 28, 0.65);
+    backdrop-filter: blur(8px);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  /* Airy 2-Column Showcase so the 3D Spacetime Fabric breathes around every card */
+  .objects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.2rem;
+  }
+  .object-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-top: 3px solid var(--obj-accent);
+    background: linear-gradient(155deg, rgba(11, 18, 42, 0.66), rgba(5, 9, 24, 0.74));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .object-card:hover {
+    transform: translateY(-4px);
+  }
+  .obj-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #040714;
+  }
+  .obj-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+  .object-card:hover .obj-media img {
+    transform: scale(1.04);
+  }
+  .obj-badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    background: rgba(6, 10, 26, 0.8);
+    color: var(--obj-accent);
+    border: 1px solid var(--obj-accent);
+    backdrop-filter: blur(8px);
+  }
+  .obj-credit {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.66rem;
+    color: rgba(244, 246, 252, 0.82);
+    background: linear-gradient(to top, rgba(4, 7, 20, 0.88), transparent);
+  }
+
+  .obj-body {
+    padding: 1.55rem 1.65rem 1.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+  }
+  .obj-name {
+    font-size: 1.7rem;
+    margin: 0;
+    color: #ffffff;
+  }
+  .obj-tagline {
+    margin: -0.45rem 0 0;
+    font-size: 0.96rem;
+    color: var(--obj-accent);
+    font-weight: 500;
+  }
+  .obj-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.8rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(4, 8, 22, 0.65);
+    border: 1px solid var(--border);
+  }
+  .obj-stats dt {
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .obj-stats dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .detail-label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+  .obj-detail p,
+  .obj-mystery p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.64;
+    color: var(--text-secondary);
+  }
+  .obj-mystery {
+    margin-top: auto;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--obj-accent) 11%, transparent);
+    border-left: 3px solid var(--obj-accent);
+  }
+  .obj-mystery p {
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 860px) {
+    .objects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .obj-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

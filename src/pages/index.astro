@@ -1,0 +1,1078 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import skyEvents from '../data/skyEvents.json';
+import { CATEGORY_LABELS } from '../lib/themes';
+import { withBase } from '../lib/url';
+
+const allArticles = (await getCollection('articles')).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+---
+
+<BaseLayout
+  title="Helios & Beyond — Explore the Living Universe"
+  articleTheme={{
+    mode: 'dark',
+    heroLayout: 'cinematic',
+    autoFromImage: false,
+    background: '#050816',
+    surface: '#0e1633',
+    accent: '#fbbf24',
+    fontStyle: 'editorial',
+  }}
+  ogImage={allArticles[0]?.data.image}
+>
+  <!-- FULL-PAGE FIXED INFINITE UNIVERSE + CONTINUOUS METEOR SHOWER BACKGROUND -->
+  <canvas id="cosmos-canvas" class="fullpage-cosmos" aria-hidden="true"></canvas>
+
+  <!-- HERO OVERLAY -->
+  <section class="cosmos-hero" id="cosmos-hero">
+    <div class="container hero-overlay">
+      <div class="hero-top-copy">
+        <span class="pill">Twice-Weekly Astronomy & Astrophysics · Primary Sources</span>
+        <h1 class="hero-main-title">
+          Drift through an <em>infinite</em> universe.
+        </h1>
+        <p class="hero-main-sub">
+          Steer through endless spiral galaxies, glowing nebulae, comets, and starlight—then
+          explore peer-reviewed astronomy papers with MindGraphs, live sky events, and original
+          captures.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#dispatches" class="btn btn-primary">Read Astronomy Articles →</a>
+          <a href={withBase('/sky-calendar')} class="btn">Live Sky Calendar ✦</a>
+          <a href="#astro-game" class="btn">Play Space Mission 🚀</a>
+        </div>
+      </div>
+
+      <div class="portal-hint mono">
+        <span class="pulse-dot"></span>
+        <span>MOVE CURSOR TO STEER THE UNIVERSE · CLICK FOR A WARP RIPPLE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUN ASTRO MINI-GAME: COSMIC CATCHER -->
+  <section class="container game-section" id="astro-game">
+    <div class="game-shell panel">
+      <div class="game-header">
+        <div>
+          <span class="pill">Interactive Mini-Game</span>
+          <h2 style="margin: 0.5rem 0 0.25rem; font-size: 1.9rem;">
+            Cosmic Catcher: Deep-Space Mission
+          </h2>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 0.94rem;">
+            Pilot the research starship with your <strong>mouse, touch, or arrow keys</strong>.
+            Catch cyan comets (+10) & golden exoplanets (+30)—dodge crimson solar flares!
+          </p>
+        </div>
+
+        <div class="game-stats mono">
+          <div class="stat-box">
+            <span>SCORE</span>
+            <strong id="game-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>BEST</span>
+            <strong id="game-best">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>SHIELD</span>
+            <strong id="game-lives">♥♥♥</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-stage-wrap">
+        <canvas id="game-canvas" width="900" height="380"></canvas>
+        <div class="game-overlay" id="game-overlay">
+          <h3 id="game-status-title" style="font-size: 1.75rem; margin-bottom: 0.4rem;">
+            Ready for Launch?
+          </h3>
+          <p id="game-status-sub" style="color: var(--text-secondary); max-width: 44ch; margin: 0 0 1.25rem;">
+            Catch glowing comets & golden ringed exoplanets to unlock real astronomy facts. Avoid
+            red solar flares!
+          </p>
+          <button type="button" class="btn btn-primary" id="start-game-btn">
+            Launch Mission 🚀
+          </button>
+        </div>
+      </div>
+
+      <div class="fact-ticker">
+        <span class="pill" style="flex-shrink: 0;">Unlocked Astro Fact</span>
+        <span id="unlocked-fact" style="font-size: 0.9rem; color: var(--text-primary);">
+          Catch a comet or exoplanet in the game to discover a fun space science fact!
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LATEST ASTRONOMY DISPATCHES -->
+  <section class="container" id="dispatches" style="margin-top: 4.5rem;">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Twice-Weekly Space Articles</span>
+        <h2 style="font-size: 2rem; margin: 0.35rem 0 0;">Last Week’s Scientific Updates &amp; Dispatches</h2>
+      </div>
+
+      <div class="filter-tabs" role="tablist" aria-label="Filter articles by category">
+        <button type="button" class="filter-btn is-active" data-filter="all">All</button>
+        {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+          <button type="button" class="filter-btn" data-filter={key}>{label}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="articles-grid" id="articles-grid">
+      {allArticles.map((article) => (
+        <ArticleCard article={article} />
+      ))}
+    </div>
+  </section>
+
+  <!-- UPCOMING SKY EVENTS STRIP -->
+  <section class="container" style="margin-top: 4.5rem;">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Live Celestial Animations</span>
+        <h2 style="font-size: 1.85rem; margin: 0.3rem 0 0;">Upcoming Sky Events</h2>
+      </div>
+      <a href={withBase('/sky-calendar')} class="btn">Full Sky Calendar →</a>
+    </div>
+
+    <div class="events-grid">
+      {skyEvents.slice(0, 3).map((ev) => (
+        <a href={withBase(`/sky-calendar/${ev.slug}`)} class="panel event-card" style="color: inherit; display: block;">
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent);">{ev.window}</div>
+          <h3 style="font-size: 1.25rem; margin: 0.35rem 0;">{ev.title}</h3>
+          <p style="margin: 0 0 0.75rem; font-size: 0.88rem; color: var(--text-secondary);">{ev.notes}</p>
+          <span class="mono" style="font-size: 0.74rem; color: var(--accent);">Live Animation, Science & History →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // =========================================================================
+  // 1. PURE 3D INFINITE UNIVERSE FLIGHT: DIFFRACTION STARS, 3D SPIRAL
+  //    GALAXIES, DRIFTING NEBULAE, COMETS, METEORS + MOUSE STEER & WARP
+  // =========================================================================
+  const hero = document.getElementById('cosmos-hero');
+  const canvas = document.getElementById('cosmos-canvas') as HTMLCanvasElement | null;
+
+  if (hero && canvas) {
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let mx = -999, my = -999, inside = false;
+    let normX = 0, normY = 0, curNormX = 0, curNormY = 0;
+    let warpBoost = 0;
+
+    const starColors = ['#dbeafe', '#ffffff', '#fef3c7', '#bae6fd', '#fed7aa', '#e9d5ff'];
+    const dustColors = ['#fbbf24', '#38bdf8', '#e879f9', '#fef08a'];
+    const galaxyHues = [
+      'rgba(196, 181, 253, 0.7)',
+      'rgba(125, 211, 252, 0.65)',
+      'rgba(249, 168, 212, 0.6)',
+      'rgba(253, 230, 138, 0.6)',
+    ];
+    const nebulaHues = [
+      'rgba(139, 92, 246, 0.11)',
+      'rgba(14, 165, 233, 0.09)',
+      'rgba(244, 114, 182, 0.08)',
+      'rgba(251, 191, 36, 0.06)',
+    ];
+
+    interface Star3D { x: number; y: number; z: number; c: string; spike: boolean; }
+    interface Galaxy3D { x: number; y: number; z: number; size: number; tilt: number; spin: number; hue: string; }
+    interface Nebula3D { x: number; y: number; z: number; size: number; c: string; }
+
+    const stars3D: Star3D[] = [];
+    const galaxies3D: Galaxy3D[] = [];
+    const nebulae3D: Nebula3D[] = [];
+    const meteors: { x: number; y: number; vx: number; vy: number; len: number; life: number; c: string }[] = [];
+    const comets: { x: number; y: number; vx: number; vy: number; tail: number }[] = [];
+    const dusts: { x: number; y: number; vx: number; vy: number; r: number; life: number; c: string }[] = [];
+    const ripples: { x: number; y: number; r: number; life: number }[] = [];
+
+    function spawnStar(zVal?: number): Star3D {
+      return {
+        x: (Math.random() - 0.5) * 2200,
+        y: (Math.random() - 0.5) * 1400,
+        z: zVal ?? Math.random() * 1400 + 80,
+        c: starColors[Math.floor(Math.random() * starColors.length)],
+        spike: Math.random() < 0.16,
+      };
+    }
+
+    function spawnGalaxy(zVal?: number): Galaxy3D {
+      return {
+        x: (Math.random() - 0.5) * 1800,
+        y: (Math.random() - 0.5) * 1100,
+        z: zVal ?? Math.random() * 1400 + 260,
+        size: 42 + Math.random() * 55,
+        tilt: (Math.random() - 0.5) * 1.4,
+        spin: (Math.random() < 0.5 ? 1 : -1) * (0.12 + Math.random() * 0.14),
+        hue: galaxyHues[Math.floor(Math.random() * galaxyHues.length)],
+      };
+    }
+
+    function spawnNebula(zVal?: number): Nebula3D {
+      return {
+        x: (Math.random() - 0.5) * 1600,
+        y: (Math.random() - 0.5) * 1000,
+        z: zVal ?? Math.random() * 1300 + 250,
+        size: 160 + Math.random() * 160,
+        c: nebulaHues[Math.floor(Math.random() * nebulaHues.length)],
+      };
+    }
+
+    for (let i = 0; i < 110; i++) stars3D.push(spawnStar());
+    for (let i = 0; i < 3; i++) galaxies3D.push(spawnGalaxy());
+    for (let i = 0; i < 3; i++) nebulae3D.push(spawnNebula());
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      normX = mx / window.innerWidth - 0.5;
+      normY = my / window.innerHeight - 0.5;
+      inside = true;
+      warpBoost = Math.min(warpBoost + 0.2, 3.5);
+
+      if (Math.random() < 0.65) {
+        dusts.push({
+          x: mx + (Math.random() - 0.5) * 8,
+          y: my + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 1.1,
+          r: Math.random() * 1.9 + 0.7,
+          life: 0.85,
+          c: dustColors[Math.floor(Math.random() * dustColors.length)],
+        });
+      }
+      if (dusts.length > 45) dusts.splice(0, dusts.length - 45);
+    });
+
+    document.addEventListener('mouseleave', () => {
+      inside = false;
+      normX = 0;
+      normY = 0;
+    });
+
+    window.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('a, button, #game-canvas')) return;
+      ripples.push({ x: e.clientX, y: e.clientY, r: 8, life: 1 });
+      warpBoost = 7.5;
+    });
+
+    function drawSpiralGalaxy(x: number, y: number, size: number, tilt: number, rot: number, hue: string, alpha: number) {
+      if (!ctx || size < 4) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.scale(1, 0.54);
+      ctx.rotate(rot);
+
+      const core = ctx.createRadialGradient(0, 0, 1, 0, 0, size);
+      core.addColorStop(0, 'rgba(255, 250, 232, 0.92)');
+      core.addColorStop(0.28, hue);
+      core.addColorStop(1, 'transparent');
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(0, 0, size, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let arm = 0; arm < 2; arm++) {
+        ctx.strokeStyle = hue;
+        ctx.lineWidth = Math.max(1, size * 0.04);
+        ctx.beginPath();
+        for (let a = 0; a < 3.8; a += 0.2) {
+          const rad = (a / 3.8) * size * 0.94;
+          const ang = a + arm * Math.PI;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (a === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      if (!ctx) return;
+      const t = performance.now() * 0.001;
+      curNormX += (normX - curNormX) * 0.05;
+      curNormY += (normY - curNormY) * 0.05;
+      warpBoost *= 0.955;
+
+      const vx = W * 0.56 + curNormX * 160;
+      const vy = H * 0.5 + curNormY * 110;
+      const speed = 2.6 + warpBoost * 2.2;
+
+      // Deep infinite space backdrop
+      const bg = ctx.createRadialGradient(vx, vy, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.9);
+      bg.addColorStop(0, '#121b44');
+      bg.addColorStop(0.45, '#080d24');
+      bg.addColorStop(1, '#030510');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. 3D Drifting Nebulae flying past you
+      for (let i = 0; i < nebulae3D.length; i++) {
+        const nb = nebulae3D[i];
+        nb.z -= speed * 0.55;
+        if (nb.z <= 60) {
+          nebulae3D[i] = spawnNebula(1450);
+          continue;
+        }
+        const k = 380 / nb.z;
+        const x = vx + nb.x * k;
+        const y = vy + nb.y * k;
+        const r = nb.size * k;
+        const alpha = Math.min(1, (1450 - nb.z) / 500) * Math.min(1, (nb.z - 60) / 180);
+        if (r < 6 || x + r < 0 || x - r > W || y + r < 0 || y - r > H) continue;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const ng = ctx.createRadialGradient(x, y, 4, x, y, r);
+        ng.addColorStop(0, nb.c);
+        ng.addColorStop(1, 'transparent');
+        ctx.fillStyle = ng;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. 3D Infinite Spiral Galaxies ("Other Universes") emerging from deep space
+      for (let i = 0; i < galaxies3D.length; i++) {
+        const g = galaxies3D[i];
+        g.z -= speed * 0.65;
+        if (g.z <= 75) {
+          galaxies3D[i] = spawnGalaxy(1500);
+          continue;
+        }
+        const k = 360 / g.z;
+        const x = vx + g.x * k;
+        const y = vy + g.y * k;
+        const sz = g.size * k;
+        const alpha = Math.min(0.48, (1500 - g.z) / 600) * Math.min(1, (g.z - 75) / 160);
+        if (x + sz < -40 || x - sz > W + 40 || y + sz < -40 || y - sz > H + 40) continue;
+        drawSpiralGalaxy(x, y, sz, g.tilt, t * g.spin, g.hue, alpha);
+      }
+
+      // 3. 3D Diffraction-Spike Stars streaming out of the infinite universe
+      for (let i = 0; i < stars3D.length; i++) {
+        const s = stars3D[i];
+        const prevZ = s.z;
+        s.z -= speed;
+        if (s.z <= 14) {
+          stars3D[i] = spawnStar(1450);
+          continue;
+        }
+        const k = 340 / s.z;
+        const pk = 340 / prevZ;
+        const x = vx + s.x * k;
+        const y = vy + s.y * k;
+        const px = vx + s.x * pk;
+        const py = vy + s.y * pk;
+        if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+
+        const alpha = Math.min(1, (1450 - s.z) / 500);
+        const r = Math.max(0.6, (1 - s.z / 1450) * 2.5);
+
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.strokeStyle = s.c;
+        ctx.lineWidth = r * 0.9;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        ctx.fillStyle = s.c;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.spike && r > 1.2) {
+          const len = r * 4.8;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(x - len, y); ctx.lineTo(x + len, y);
+          ctx.moveTo(x, y - len); ctx.lineTo(x, y + len);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4. Drifting Comets with Dual Blue Ion & Gold Dust Tails
+      if (Math.random() < 0.0025 && comets.length < 1) {
+        const fromLeft = Math.random() < 0.5;
+        comets.push({
+          x: fromLeft ? -40 : W + 40,
+          y: H * (0.12 + Math.random() * 0.55),
+          vx: (fromLeft ? 1 : -1) * (1.3 + Math.random() * 1.1),
+          vy: 0.3 + Math.random() * 0.35,
+          tail: 105 + Math.random() * 60,
+        });
+      }
+      for (let i = comets.length - 1; i >= 0; i--) {
+        const cm = comets[i];
+        const mag = Math.hypot(cm.vx, cm.vy) || 1;
+        const tx = cm.x - (cm.vx / mag) * cm.tail;
+        const ty = cm.y - (cm.vy / mag) * cm.tail;
+
+        const cg = ctx.createLinearGradient(cm.x, cm.y, tx, ty);
+        cg.addColorStop(0, 'rgba(125, 211, 252, 0.9)');
+        cg.addColorStop(0.4, 'rgba(56, 189, 248, 0.32)');
+        cg.addColorStop(1, 'transparent');
+        ctx.strokeStyle = cg;
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cm.x, cm.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        const dg = ctx.createLinearGradient(cm.x, cm.y, tx, ty - 14);
+        dg.addColorStop(0, 'rgba(254, 240, 138, 0.58)');
+        dg.addColorStop(1, 'transparent');
+        ctx.strokeStyle = dg;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cm.x, cm.y);
+        ctx.lineTo(tx, ty - 14);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cm.x, cm.y, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        cm.x += cm.vx;
+        cm.y += cm.vy;
+        if (cm.x < -180 || cm.x > W + 180 || cm.y > H + 120) comets.splice(i, 1);
+      }
+
+      // 5. Gentle Full-Page Meteor Shower (uncluttered, readable)
+      if (Math.random() < 0.032 && meteors.length < 5) {
+        const ang = Math.PI * (0.68 + (Math.random() - 0.5) * 0.16);
+        const isFireball = Math.random() < 0.15;
+        const spd = isFireball ? 11 + Math.random() * 6 : 8.5 + Math.random() * 6.5;
+        meteors.push({
+          x: W * (0.15 + Math.random() * 0.95),
+          y: -15 + Math.random() * H * 0.45,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          len: isFireball ? 105 + Math.random() * 65 : 55 + Math.random() * 55,
+          life: 0.82,
+          c: isFireball ? '#fde68a' : Math.random() < 0.45 ? '#7dd3fc' : '#e0f2fe',
+        });
+      }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        const mag = Math.hypot(m.vx, m.vy) || 1;
+        const tx = m.x - (m.vx / mag) * m.len;
+        const ty = m.y - (m.vy / mag) * m.len;
+        const mg = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        mg.addColorStop(0, m.c);
+        mg.addColorStop(0.35, 'rgba(125, 211, 252, 0.45)');
+        mg.addColorStop(1, 'transparent');
+        ctx.save();
+        ctx.globalAlpha = m.life;
+        ctx.strokeStyle = mg;
+        ctx.lineWidth = m.c === '#fde68a' ? 3 : 1.9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.c === '#fde68a' ? 2.4 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= 0.017;
+        if (m.life <= 0 || m.y > H + 80 || m.x < -120) meteors.splice(i, 1);
+      }
+
+      // 6. Mouse Stardust Trail + Soft Halo + Click Spacetime Ripples
+      for (let i = dusts.length - 1; i >= 0; i--) {
+        const d = dusts[i];
+        d.x += d.vx;
+        d.y += d.vy;
+        d.life -= 0.024;
+        if (d.life <= 0) { dusts.splice(i, 1); continue; }
+        ctx.globalAlpha = d.life;
+        ctx.fillStyle = d.c;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (inside) {
+        const halo = ctx.createRadialGradient(mx, my, 2, mx, my, 80);
+        halo.addColorStop(0, 'rgba(251, 191, 36, 0.2)');
+        halo.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+        halo.addColorStop(1, 'transparent');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, 80, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 8.5;
+        rp.life -= 0.024;
+        if (rp.life <= 0) { ripples.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(251, 191, 36, ${rp.life * 0.75})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${rp.life * 0.45})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // =========================================================================
+  // 2. PLAYABLE ASTRO MINI-GAME: COSMIC CATCHER
+  // =========================================================================
+  const gCanvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
+  const gOverlay = document.getElementById('game-overlay');
+  const startBtn = document.getElementById('start-game-btn');
+  const scoreEl = document.getElementById('game-score');
+  const bestEl = document.getElementById('game-best');
+  const livesEl = document.getElementById('game-lives');
+  const factEl = document.getElementById('unlocked-fact');
+  const statusTitle = document.getElementById('game-status-title');
+  const statusSub = document.getElementById('game-status-sub');
+
+  const astroFacts = [
+    'A teaspoon of neutron star matter weighs roughly 4 billion tons on Earth.',
+    'Light from the Andromeda Galaxy takes 2.5 million years to reach your eyes.',
+    'One day on Venus (243 Earth days) is longer than a Venusian year (225 Earth days).',
+    'The Sun contains 99.86% of the total mass of the entire Solar System.',
+    'Jupiter’s Great Red Spot is a storm wider than planet Earth that has raged for centuries.',
+    'In 2021, Parker Solar Probe became the first spacecraft to fly directly through the Sun’s corona.',
+    'There are more stars in the observable universe than grains of sand on all of Earth’s beaches.',
+    'Saturn’s average density is lower than liquid water—about 0.687 g/cm³.',
+  ];
+
+  if (gCanvas) {
+    const gctx = gCanvas.getContext('2d');
+    const GW = 900, GH = 380;
+    let running = false;
+    let score = 0;
+    let best = Number(localStorage.getItem('cosmobrief_best') || '0');
+    let lives = 3;
+    let playerX = GW / 2, targetX = GW / 2, playerVx = 0, shake = 0;
+    let keys = { left: false, right: false };
+    let items: { x: number; y: number; vy: number; r: number; kind: 'comet' | 'exo' | 'flare' }[] = [];
+    let particles: { x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }[] = [];
+    let popups: { x: number; y: number; text: string; life: number; color: string }[] = [];
+    let spawnTimer = 0;
+
+    if (bestEl) bestEl.textContent = String(best);
+
+    function burst(x: number, y: number, color: string, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4;
+        particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1, color, r: Math.random() * 2.8 + 1 });
+      }
+    }
+
+    function startGame() {
+      running = true;
+      score = 0;
+      lives = 3;
+      items = [];
+      particles = [];
+      popups = [];
+      playerX = GW / 2;
+      targetX = GW / 2;
+      if (scoreEl) scoreEl.textContent = '0';
+      if (livesEl) livesEl.textContent = '♥♥♥';
+      if (gOverlay) gOverlay.style.display = 'none';
+    }
+
+    startBtn?.addEventListener('click', startGame);
+    gCanvas.addEventListener('mousemove', (e) => {
+      const rect = gCanvas.getBoundingClientRect();
+      targetX = ((e.clientX - rect.left) / rect.width) * GW;
+    });
+    gCanvas.addEventListener('touchmove', (e) => {
+      if (!e.touches[0]) return;
+      const rect = gCanvas.getBoundingClientRect();
+      targetX = ((e.touches[0].clientX - rect.left) / rect.width) * GW;
+    }, { passive: true });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+    });
+
+    function gameLoop() {
+      if (!gctx) return;
+      gctx.save();
+      if (shake > 0.5) {
+        gctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        shake *= 0.85;
+      }
+
+      const bg = gctx.createLinearGradient(0, 0, 0, GH);
+      bg.addColorStop(0, '#05091a');
+      bg.addColorStop(1, '#0f1b3f');
+      gctx.fillStyle = bg;
+      gctx.fillRect(0, 0, GW, GH);
+
+      const t = performance.now() * 0.04;
+      gctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+      for (let i = 0; i < 48; i++) {
+        const sx = (i * 97) % GW;
+        const sy = (i * 53 + t * (1 + (i % 3) * 0.5)) % GH;
+        gctx.fillRect(sx, sy, i % 4 === 0 ? 2 : 1.2, i % 4 === 0 ? 2 : 1.2);
+      }
+
+      if (running) {
+        if (keys.left) targetX -= 9.5;
+        if (keys.right) targetX += 9.5;
+        targetX = Math.max(36, Math.min(GW - 36, targetX));
+        const prevX = playerX;
+        playerX += (targetX - playerX) * 0.22;
+        playerVx = playerX - prevX;
+
+        spawnTimer++;
+        if (spawnTimer > 26) {
+          spawnTimer = 0;
+          const roll = Math.random();
+          const kind = roll < 0.28 ? 'flare' : roll < 0.46 ? 'exo' : 'comet';
+          items.push({
+            x: 34 + Math.random() * (GW - 68),
+            y: -18,
+            vy: 2.7 + Math.random() * 2.2 + Math.min(score / 180, 2.6),
+            r: kind === 'exo' ? 12 : kind === 'flare' ? 12 : 8.5,
+            kind,
+          });
+        }
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.vy;
+
+          if (it.kind === 'comet') {
+            const tail = gctx.createLinearGradient(it.x, it.y, it.x, it.y - 36);
+            tail.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+            tail.addColorStop(1, 'transparent');
+            gctx.strokeStyle = tail;
+            gctx.lineWidth = 6;
+            gctx.lineCap = 'round';
+            gctx.beginPath();
+            gctx.moveTo(it.x, it.y);
+            gctx.lineTo(it.x, it.y - 36);
+            gctx.stroke();
+
+            gctx.fillStyle = '#e0f2fe';
+            gctx.beginPath();
+            gctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+            gctx.fill();
+          } else if (it.kind === 'exo') {
+            const g = gctx.createRadialGradient(it.x - 3, it.y - 3, 2, it.x, it.y, it.r);
+            g.addColorStop(0, '#fef9c3');
+            g.addColorStop(0.55, '#f59e0b');
+            g.addColorStop(1, '#78350f');
+            gctx.fillStyle = g;
+            gctx.beginPath();
+            gctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+            gctx.fill();
+            gctx.strokeStyle = '#fde68a';
+            gctx.lineWidth = 2.2;
+            gctx.beginPath();
+            gctx.ellipse(it.x, it.y, it.r + 8, 4.2, -0.28, 0, Math.PI * 2);
+            gctx.stroke();
+          } else {
+            const fg = gctx.createRadialGradient(it.x, it.y, 2, it.x, it.y, it.r * 1.6);
+            fg.addColorStop(0, '#fef08a');
+            fg.addColorStop(0.45, '#ef4444');
+            fg.addColorStop(1, 'transparent');
+            gctx.fillStyle = fg;
+            gctx.beginPath();
+            gctx.arc(it.x, it.y, it.r * 1.6, 0, Math.PI * 2);
+            gctx.fill();
+          }
+
+          if (Math.hypot(it.x - playerX, it.y - (GH - 42)) < it.r + 25) {
+            if (it.kind === 'flare') {
+              lives--;
+              shake = 12;
+              burst(it.x, it.y, '#ef4444', 22);
+              popups.push({ x: it.x, y: it.y, text: '-1 SHIELD', life: 1, color: '#fca5a5' });
+              if (livesEl) livesEl.textContent = '♥'.repeat(Math.max(lives, 0)) || '0';
+              if (lives <= 0) {
+                running = false;
+                if (score > best) {
+                  best = score;
+                  localStorage.setItem('cosmobrief_best', String(best));
+                  if (bestEl) bestEl.textContent = String(best);
+                }
+                if (statusTitle) statusTitle.textContent = `Mission Complete · Score ${score}`;
+                if (statusSub) statusSub.textContent = 'A solar flare overloaded your shields. Ready for another orbit?';
+                if (startBtn) startBtn.textContent = 'Play Again 🚀';
+                if (gOverlay) gOverlay.style.display = 'flex';
+              }
+            } else {
+              const pts = it.kind === 'exo' ? 30 : 10;
+              score += pts;
+              burst(it.x, it.y, it.kind === 'exo' ? '#fbbf24' : '#38bdf8', it.kind === 'exo' ? 24 : 14);
+              popups.push({ x: it.x, y: it.y, text: `+${pts}`, life: 1, color: it.kind === 'exo' ? '#fde68a' : '#7dd3fc' });
+              if (scoreEl) scoreEl.textContent = String(score);
+              if (factEl && (it.kind === 'exo' || score % 30 === 0)) {
+                factEl.textContent = astroFacts[Math.floor(Math.random() * astroFacts.length)];
+              }
+            }
+            items.splice(i, 1);
+            continue;
+          }
+          if (it.y > GH + 25) items.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.032;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        gctx.globalAlpha = pt.life;
+        gctx.fillStyle = pt.color;
+        gctx.beginPath();
+        gctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        gctx.fill();
+      }
+      gctx.globalAlpha = 1;
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pp = popups[i];
+        pp.y -= 1.2;
+        pp.life -= 0.025;
+        if (pp.life <= 0) { popups.splice(i, 1); continue; }
+        gctx.globalAlpha = pp.life;
+        gctx.fillStyle = pp.color;
+        gctx.font = '700 13px "JetBrains Mono", monospace';
+        gctx.fillText(pp.text, pp.x - 14, pp.y);
+      }
+      gctx.globalAlpha = 1;
+
+      const py = GH - 42;
+      gctx.save();
+      gctx.translate(playerX, py);
+      gctx.rotate(Math.max(-0.22, Math.min(0.22, playerVx * 0.018)));
+
+      const flameH = 12 + Math.sin(performance.now() * 0.04) * 5;
+      const flame = gctx.createLinearGradient(0, 12, 0, 12 + flameH);
+      flame.addColorStop(0, '#38bdf8');
+      flame.addColorStop(1, 'transparent');
+      gctx.fillStyle = flame;
+      gctx.beginPath();
+      gctx.moveTo(-7, 12);
+      gctx.lineTo(0, 14 + flameH);
+      gctx.lineTo(7, 12);
+      gctx.fill();
+
+      gctx.fillStyle = '#94a3b8';
+      gctx.beginPath();
+      gctx.moveTo(0, -10);
+      gctx.lineTo(-26, 14);
+      gctx.lineTo(-10, 12);
+      gctx.lineTo(10, 12);
+      gctx.lineTo(26, 14);
+      gctx.closePath();
+      gctx.fill();
+
+      gctx.fillStyle = '#f8fafc';
+      gctx.beginPath();
+      gctx.moveTo(0, -24);
+      gctx.lineTo(-11, 12);
+      gctx.lineTo(11, 12);
+      gctx.closePath();
+      gctx.fill();
+
+      gctx.fillStyle = '#38bdf8';
+      gctx.beginPath();
+      gctx.ellipse(0, -5, 4.2, 7.5, 0, 0, Math.PI * 2);
+      gctx.fill();
+      gctx.restore();
+
+      gctx.restore();
+      requestAnimationFrame(gameLoop);
+    }
+    gameLoop();
+  }
+
+  // =========================================================================
+  // 3. ARTICLE CATEGORY FILTER
+  // =========================================================================
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('#articles-grid .article-card');
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-filter');
+      filterBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-category');
+        (card as HTMLElement).style.display = filter === 'all' || cat === filter ? 'flex' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .fullpage-cosmos {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .cosmos-hero {
+    position: relative;
+    z-index: 2;
+    min-height: 84vh;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .game-section,
+  #dispatches,
+  .events-grid,
+  .section-head {
+    position: relative;
+    z-index: 2;
+  }
+  .hero-overlay {
+    position: relative;
+    z-index: 2;
+    padding: 3.5rem 0 2.5rem;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 78vh;
+    gap: 2.5rem;
+  }
+  .hero-top-copy {
+    max-width: 540px;
+    pointer-events: auto;
+  }
+  .hero-main-title {
+    font-size: clamp(2.5rem, 5.2vw, 4.3rem);
+    line-height: 1.05;
+    margin: 1rem 0 0.85rem;
+    color: #ffffff;
+    text-shadow: 0 8px 32px rgba(4, 6, 18, 0.85);
+  }
+  .hero-main-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-main-sub {
+    font-size: 1.08rem;
+    color: #cbd5e1;
+    margin: 0 0 1.5rem;
+  }
+  .hero-cta-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .portal-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: rgba(226, 232, 240, 0.75);
+    align-self: flex-start;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(6, 9, 24, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    pointer-events: auto;
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  /* Astro Mini-Game */
+  .game-section {
+    margin-top: 3.5rem;
+  }
+  .game-shell {
+    padding: 1.6rem;
+    background: rgba(13, 21, 48, 0.9);
+    backdrop-filter: blur(12px);
+  }
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+  }
+  .game-stats {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .stat-box {
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(5, 9, 26, 0.75);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 76px;
+  }
+  .stat-box span {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+  .stat-box strong {
+    font-size: 1.1rem;
+    color: var(--accent);
+  }
+  .game-stage-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+  }
+  #game-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: none;
+  }
+  .game-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(5, 9, 26, 0.82);
+    backdrop-filter: blur(6px);
+  }
+  .fact-ticker {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: rgba(5, 9, 26, 0.68);
+    border: 1px solid var(--border);
+  }
+
+  /* Articles & Sky Events */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.6rem;
+  }
+  .filter-tabs {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 2rem 1.6rem;
+  }
+  .articles-grid :global(.article-card) {
+    background: rgba(10, 16, 38, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 1.1rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+  }
+  .event-card {
+    padding: 1.35rem;
+    background: rgba(10, 16, 38, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+</style>

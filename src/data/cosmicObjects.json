@@ -1,0 +1,200 @@
+[
+  {
+    "id": "stars",
+    "name": "Stars & Our Sun",
+    "group": "stars",
+    "groupLabel": "Stars & Remnants",
+    "tagline": "Nuclear fusion engines forging the chemical elements of the cosmos.",
+    "image": "/images/solar-corona-sdo.jpg",
+    "credit": "NASA / Solar Dynamics Observatory (SDO)",
+    "accent": "#fbbf24",
+    "stats": [
+      { "label": "Core Temp", "value": "15M+ K" },
+      { "label": "Fuel", "value": "Hydrogen → Helium" },
+      { "label": "Nearest", "value": "Sun (1 AU)" }
+    ],
+    "whatItIs": "Stars are colossal self-gravitating spheres of magnetized plasma balanced between inward gravitational collapse and outward radiation pressure from nuclear fusion in their cores.",
+    "howItForms": "Born inside dense, cold molecular clouds when gravity collapses pockets of hydrogen and helium gas until core temperatures surpass ~10 million Kelvin, igniting proton-proton fusion.",
+    "mystery": "Our own Sun still holds major mysteries—especially why its outer corona heats past 1,000,000 K while the visible surface beneath sits at just 5,800 K."
+  },
+  {
+    "id": "neutrinos",
+    "name": "Cosmic Neutrinos",
+    "group": "particles",
+    "groupLabel": "Particles & Dark Universe",
+    "tagline": "Ghostly near-massless messengers streaming straight out of stellar cores and blazars.",
+    "image": "/images/neutrinos-nasa.jpg",
+    "credit": "NASA / JPL-Caltech (PIA20912 — Blazar Accelerator)",
+    "accent": "#38bdf8",
+    "stats": [
+      { "label": "Flux on Earth", "value": "~65B / cm² / s" },
+      { "label": "Interaction", "value": "Weak Force Only" },
+      { "label": "Sources", "value": "Sun, Supernovae, Blazars" }
+    ],
+    "whatItIs": "Neutrinos are electrically neutral elementary particles with tiny mass that barely interact with ordinary matter—trillions pass effortlessly through your body every second, carrying untouched information straight from the Sun's core and distant supermassive black hole jets.",
+    "howItForms": "Produced in nuclear fusion inside stars (solar neutrinos), catastrophic core-collapse supernovae (like SN 1987A), and ultra-high-energy cosmic ray collisions inside active galactic blazars.",
+    "mystery": "We still do not know the exact absolute mass of each neutrino flavor, whether neutrinos are their own antiparticles (Majorana fermions), or if they helped create the universe's matter–antimatter asymmetry."
+  },
+  {
+    "id": "exoplanets",
+    "name": "Exoplanets",
+    "group": "worlds",
+    "groupLabel": "Planets & Worlds",
+    "tagline": "Alien worlds orbiting distant stars—from lava super-Earths to temperate ocean worlds.",
+    "image": "/images/jwst-exoplanet.jpg",
+    "credit": "NASA / JPL-Caltech (PIA21424 — TRAPPIST-1 System)",
+    "accent": "#2dd4bf",
+    "stats": [
+      { "label": "Confirmed", "value": "5,700+ Worlds" },
+      { "label": "Key Method", "value": "Transit Spectroscopy" },
+      { "label": "Nearest", "value": "Proxima b (4.2 ly)" }
+    ],
+    "whatItIs": "Exoplanets are planets orbiting stars beyond our Sun—including compact multi-planet systems like TRAPPIST-1, where seven Earth-sized worlds orbit an ultracool red dwarf, several inside the temperate habitable zone.",
+    "howItForms": "They assemble inside rotating protoplanetary disks of gas and dust around newborn stars, migrating inward or outward through gravitational interactions.",
+    "mystery": "Detecting unambiguous atmospheric biosignatures with JWST—and understanding why sub-Neptunes dominate the Milky Way despite being absent from our own Solar System."
+  },
+  {
+    "id": "terrestrial-planets",
+    "name": "Rocky Planets (Mars & Earth)",
+    "group": "worlds",
+    "groupLabel": "Planets & Worlds",
+    "tagline": "Silicate crusts, iron cores, and thin atmospheres shaped by volcanism and water.",
+    "image": "/images/mars-nasa.jpg",
+    "credit": "NASA / JPL / USGS (PIA00407 — Mars Globe)",
+    "accent": "#fb923c",
+    "stats": [
+      { "label": "Solar System", "value": "Mercury, Venus, Earth, Mars" },
+      { "label": "Structure", "value": "Iron Core + Rocky Mantle" },
+      { "label": "Mars Gravity", "value": "0.38 g" }
+    ],
+    "whatItIs": "Terrestrial planets are compact, high-density rocky worlds orbiting close to their host star. Mars preserves ancient river deltas, polar ice caps, and Olympus Mons—the largest volcano in the Solar System.",
+    "howItForms": "Formed inside the protoplanetary 'frost line' where only refractory metals and silicates could condense into planetesimals that collided and differentiated into cores and crusts.",
+    "mystery": "Why did Mars lose its global magnetic field and thick warm atmosphere ~4 billion years ago, and did microbial life ever emerge in its ancient lakes?"
+  },
+  {
+    "id": "gas-giants",
+    "name": "Gas & Ice Giants (Saturn & Jupiter)",
+    "group": "worlds",
+    "groupLabel": "Planets & Worlds",
+    "tagline": "Colossal hydrogen-helium worlds sculpted by supersonic winds, rings, and icy moons.",
+    "image": "/images/saturn-nasa.jpg",
+    "credit": "NASA / JPL / SSI (PIA11141 — Cassini Saturn)",
+    "accent": "#fde047",
+    "stats": [
+      { "label": "Outer Giants", "value": "Jupiter, Saturn, Uranus, Neptune" },
+      { "label": "Saturn Rings", "value": "282,000 km Wide" },
+      { "label": "Moons", "value": "140+ Around Saturn" }
+    ],
+    "whatItIs": "Gas giants (Jupiter, Saturn) are dominated by deep metallic hydrogen and helium envelopes, while ice giants (Uranus, Neptune) harbor superionic water, ammonia, and methane mantles. Saturn's icy ring system is the most intricate planetary ring disk known.",
+    "howItForms": "Beyond the frost line, massive rocky-icy cores grew rapidly (~10 Earth masses), triggering runaway gravitational capture of surrounding nebular gas.",
+    "mystery": "Saturn's rings may be surprisingly young (100–400 million years old), and subsurface oceans on moons like Enceladus and Europa are prime targets in the search for life."
+  },
+  {
+    "id": "nebulae",
+    "name": "Nebulae",
+    "group": "deep-sky",
+    "groupLabel": "Deep Sky",
+    "tagline": "Luminous stellar nurseries and expanding shells of dying stars.",
+    "image": "/images/orion-nebula-m42.jpg",
+    "credit": "NASA / ESA / Hubble (PIA01322 — Orion Nebula)",
+    "accent": "#e879f9",
+    "stats": [
+      { "label": "Span", "value": "10–100+ Light-Years" },
+      { "label": "Composition", "value": "H, He & Cosmic Dust" },
+      { "label": "Iconic Example", "value": "Orion Nebula (M42)" }
+    ],
+    "whatItIs": "Nebulae are vast interstellar clouds of ionized gas, neutral hydrogen, and microscopic dust grains. Emission nebulae glow vividly when ultraviolet light from newborn stars excites surrounding hydrogen (red/pink) and oxygen (teal).",
+    "howItForms": "Some nebulae are primordial birthplaces of star clusters (like Orion and Carina), while planetary nebulae and supernova remnants are sculpted when dying stars expel their outer layers back into space.",
+    "mystery": "Shock waves and magnetic fields inside nebulae regulate how fast new stars and planetary systems can assemble—and seed future worlds with heavy elements."
+  },
+  {
+    "id": "black-holes",
+    "name": "Black Holes",
+    "group": "extreme",
+    "groupLabel": "Extreme Gravity",
+    "tagline": "Regions of spacetime where gravity bends light itself into a one-way horizon.",
+    "image": "/images/black-hole-nasa.jpg",
+    "credit": "NASA / JPL-Caltech (PIA23866 — Accretion Disk)",
+    "accent": "#f97316",
+    "stats": [
+      { "label": "Boundary", "value": "Event Horizon" },
+      { "label": "Mass Range", "value": "3 – 10¹⁰ Solar Masses" },
+      { "label": "Famous Pair", "value": "M87* & Sgr A*" }
+    ],
+    "whatItIs": "A black hole is an extreme spacetime region where mass is compressed within its Schwarzschild radius, making the escape velocity exceed the speed of light. While the horizon is dark, infalling gas forms blazing, relativistic accretion disks.",
+    "howItForms": "Stellar-mass black holes form when massive stars (>20 solar masses) exhaust nuclear fuel and collapse in core-collapse supernovae. Supermassive black holes sit at the hearts of nearly every large galaxy.",
+    "mystery": "Reconciling Einstein's general relativity with quantum mechanics at the event horizon—and explaining how billion-solar-mass black holes grew so rapidly in the early universe."
+  },
+  {
+    "id": "galaxies",
+    "name": "Galaxies",
+    "group": "deep-sky",
+    "groupLabel": "Deep Sky",
+    "tagline": "Island universes of hundreds of billions of stars bound by dark matter.",
+    "image": "/images/galaxy-nasa.jpg",
+    "credit": "NASA / ESA / Hubble (PIA04230 — Whirlpool Galaxy)",
+    "accent": "#60a5fa",
+    "stats": [
+      { "label": "Stars Each", "value": "10⁸ – 10¹²+" },
+      { "label": "Diameter", "value": "10k – 200k ly" },
+      { "label": "Our Home", "value": "Milky Way" }
+    ],
+    "whatItIs": "Galaxies are immense gravitationally bound systems of stars, interstellar gas, dust, supermassive black holes, and invisible dark matter halos, taking spiral, elliptical, or irregular forms.",
+    "howItForms": "Over 13.8 billion years, tiny quantum density fluctuations grew into dark matter webs where gas cooled into protogalaxies that repeatedly merged into grand spirals like the Whirlpool (M51) and Milky Way.",
+    "mystery": "How did JWST spot surprisingly bright, mature galaxies just 300–400 million years after the Big Bang?"
+  },
+  {
+    "id": "neutron-stars",
+    "name": "Neutron Stars & Pulsars",
+    "group": "extreme",
+    "groupLabel": "Extreme Gravity",
+    "tagline": "City-sized cosmic lighthouses spinning hundreds of times per second.",
+    "image": "/images/pulsar-nasa.jpg",
+    "credit": "NASA / ESA / Hubble (PIA03606 — Crab Nebula Pulsar)",
+    "accent": "#a78bfa",
+    "stats": [
+      { "label": "Diameter", "value": "~20 km" },
+      { "label": "Density", "value": "~4×10¹⁷ kg/m³" },
+      { "label": "Spin Rate", "value": "Up to 716 Hz" }
+    ],
+    "whatItIs": "Neutron stars pack more mass than the entire Sun into a sphere roughly 20 kilometers wide, crushing protons and electrons into ultra-dense neutron matter. Magnetized, rapidly spinning ones sweep twin radio and X-ray beams across space as pulsars.",
+    "howItForms": "Created in the violent supernova core collapse of stars between ~8 and 20 solar masses when neutron degeneracy pressure halts collapse just short of forming a black hole.",
+    "mystery": "What state of matter exists in their ultra-dense cores—hyperons, deconfined quark plasma, or superfluids? Merging neutron stars also forge most of the universe's gold and platinum."
+  },
+  {
+    "id": "comets",
+    "name": "Comets & Icy Wanderers",
+    "group": "worlds",
+    "groupLabel": "Planets & Worlds",
+    "tagline": "Frozen time capsules from the Solar System's birth, sprouting twin tails near the Sun.",
+    "image": "/images/comet-nasa.jpg",
+    "credit": "NASA / JPL-Caltech (PIA23792 — Comet NEOWISE)",
+    "accent": "#67e8f9",
+    "stats": [
+      { "label": "Nucleus", "value": "1 – 50 km Ice & Dust" },
+      { "label": "Reservoirs", "value": "Kuiper Belt & Oort Cloud" },
+      { "label": "Tails", "value": "Ion (Blue) + Dust (Gold)" }
+    ],
+    "whatItIs": "Comets are primordial mixtures of water ice, frozen carbon dioxide, silicate dust, and organic molecules. As they swoop toward the inner Solar System, sunlight sublimates their ices into glowing comas and million-kilometer tails.",
+    "howItForms": "Leftover building blocks from the outer protoplanetary disk 4.6 billion years ago, scattered into the Kuiper Belt and distant Oort Cloud by the giant planets.",
+    "mystery": "How much of Earth's ocean water and prebiotic organic chemistry was delivered by ancient comet impacts?"
+  },
+  {
+    "id": "dark-matter",
+    "name": "Dark Matter & Gravitational Lensing",
+    "group": "particles",
+    "groupLabel": "Particles & Dark Universe",
+    "tagline": "The invisible cosmic scaffold bending light from distant galaxies into Einstein rings.",
+    "image": "/images/dark-matter-nasa.jpg",
+    "credit": "NASA / ESA / Hubble (PIA18794 — Gravitational Lensing)",
+    "accent": "#818cf8",
+    "stats": [
+      { "label": "Cosmic Share", "value": "~27% of Universe" },
+      { "label": "Of All Matter", "value": "~85% Is Dark" },
+      { "label": "Signature", "value": "Einstein Rings & Rotation Curves" }
+    ],
+    "whatItIs": "Dark matter neither emits nor absorbs light, yet its immense gravitational pull warps spacetime around galaxy clusters—bending background galaxy light into arcs and Einstein rings.",
+    "howItForms": "Present since the earliest fractions of a second after the Big Bang, dark matter clumped into the cosmic web that allowed ordinary gas to collapse into the first stars and galaxies.",
+    "mystery": "Despite decades of underground detectors and collider searches, dark matter's exact nature—WIMPs, axions, or primordial black holes—remains completely unsolved."
+  }
+]

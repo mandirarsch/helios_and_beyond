@@ -1,0 +1,55 @@
+name: Twice-Weekly Astronomy Publish & Auto-Share (X + LinkedIn)
+
+on:
+  schedule:
+    # Runs automatically every Tuesday & Friday at 10:00 UTC (3:30 PM IST)
+    - cron: "0 10 * * 2,5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-and-share:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Fetch latest arXiv astronomy paper & NASA image
+        run: node scripts/auto-fetch-astronomy.mjs
+
+      - name: Commit & push new article (triggers free site rebuild)
+        id: commit
+        run: |
+          if [ -f .last-published-slug ]; then
+            SLUG=$(cat .last-published-slug)
+            echo "slug=$SLUG" >> $GITHUB_OUTPUT
+            rm -f .last-published-slug
+            git config user.name "Helios & Beyond Bot"
+            git config user.email "actions@github.com"
+            git add src/content/articles public/images
+            git commit -m "chore: publish twice-weekly astronomy update ($SLUG)"
+            git push
+          else
+            echo "slug=" >> $GITHUB_OUTPUT
+            echo "No new article generated."
+          fi
+
+      - name: Wait briefly for Pages deployment & auto-post to X and LinkedIn
+        if: steps.commit.outputs.slug != ''
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+        run: node scripts/autopost-social.mjs "${{ steps.commit.outputs.slug }}"

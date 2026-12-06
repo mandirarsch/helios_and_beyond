@@ -1,0 +1,22 @@
+{
+  "name": "Mandira",
+  "role": "Research Scholar (PhD)",
+  "institute": "Department of Computer Science & Engineering, Defence Institute of Advanced Technology (DIAT)",
+  "email": "mandira.rsch@gmail.com",
+  "location": "DIAT, Pune · Earth",
+  "researchInterests": [
+    "Solar Physics & Coronal Mysteries",
+    "Astronomy & Astrophysics",
+    "Computational & Data-Driven Space Science (CSE)",
+    "Unfolding Cosmic Phenomena & Science Communication"
+  ],
+  "bio": "I am Mandira, a Research Scholar in the Department of Computer Science & Engineering at the Defence Institute of Advanced Technology (DIAT). My work focuses on unfolding the mysteries of the Sun and wider astronomy, bridging computational methods with real astrophysical observations.",
+  "curiosityStory": "My curiosity is driven by a desire to unfold the mysteries hidden in the cosmos, from the magnetic storms and million-kelvin corona of our own Sun to distant nebulae, black holes, and alien worlds. Helios & Beyond is my space to share peer-reviewed research, visual MindGraphs, upcoming sky events, and real cosmic imagery with everyone who looks up and wonders why.",
+  "links": {
+    "x": "https://x.com/theunwritten8?s=11",
+    "linkedin": "https://linkedin.com",
+    "scholar": "https://scholar.google.com/citations?hl=en&user=cvRh9Q8AAAAJ",
+    "orcid": "https://orcid.org/0009-0003-5754-763X",
+    "buyMeACoffee": "https://buymeacoffee.com/mandirahelio"
+  }
+}

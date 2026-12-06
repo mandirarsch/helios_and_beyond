@@ -1,0 +1,145 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORY_LABELS, EVIDENCE_LABELS } from '../lib/themes';
+import { withBase } from '../lib/url';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const { data, id } = article;
+const evidence = EVIDENCE_LABELS[data.evidenceLevel];
+const dateStr = data.publishedAt.toLocaleDateString('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+---
+
+<article class="article-card" data-category={data.category}>
+  <a href={withBase(`/articles/${id}`)} class="card-link">
+    <div class="card-media">
+      <img src={withBase(data.image)} alt={data.title} loading="lazy" />
+      <span class="media-badge mono">
+        <span
+          class="theme-swatch"
+          style={`background:${data.articleTheme.background ?? '#0c1424'}; border-color:${data.articleTheme.accent ?? '#60a5fa'};`}
+        ></span>
+        {data.articleTheme.mode === 'light' ? 'Light Print' : 'Rich Dark'} · {data.articleTheme.heroLayout}
+      </span>
+    </div>
+
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="kicker">{CATEGORY_LABELS[data.category]}</span>
+        <span class="mono" style="font-size: 0.72rem; color: var(--text-muted);">
+          {evidence.label}
+        </span>
+      </div>
+
+      <h3 class="card-title">{data.title}</h3>
+      <p class="card-desc">{data.description}</p>
+
+      <div class="card-footer mono">
+        <span>{dateStr}</span>
+        <span>{data.readingTime}</span>
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+    padding-top: 1.1rem;
+    transition: border-color 0.25s ease;
+  }
+  .article-card:hover {
+    border-top-color: var(--accent);
+  }
+  .card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+  }
+  .card-link:hover {
+    opacity: 1;
+  }
+  .card-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .article-card:hover .card-media img {
+    transform: scale(1.035);
+  }
+  .media-badge {
+    position: absolute;
+    bottom: 0.65rem;
+    right: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.67rem;
+    background: rgba(9, 10, 13, 0.78);
+    color: #e8eaef;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .theme-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid;
+    display: inline-block;
+  }
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.55rem;
+  }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-title {
+    font-size: 1.42rem;
+    color: var(--text-primary);
+    margin: 0.1rem 0 0;
+    line-height: 1.2;
+  }
+  .card-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.8rem;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+</style>

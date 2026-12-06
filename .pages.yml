@@ -1,0 +1,130 @@
+# Free Git-based visual editor config for Pages CMS (https://pagescms.org)
+# Connect your GitHub repo on pagescms.org (100% free) to write posts, upload original photos,
+# and customize each article's theme visually.
+
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: articles
+    label: Astronomy Dispatches
+    type: collection
+    path: src/content/articles
+    view:
+      fields: [title, publishedAt, category, evidenceLevel]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: subtitle
+        label: Subtitle
+        type: string
+        required: true
+      - name: description
+        label: SEO / Social Description
+        type: text
+        required: true
+      - name: publishedAt
+        label: Publish Date
+        type: date
+        required: true
+      - name: category
+        label: Category
+        type: select
+        options:
+          values: [research, sky-events, captures, news]
+      - name: evidenceLevel
+        label: Evidence Level
+        type: select
+        options:
+          values: [peer-reviewed, preprint, observatory, field-capture]
+      - name: readingTime
+        label: Reading Time
+        type: string
+        default: "5 min read"
+      - name: featured
+        label: Feature on Homepage
+        type: boolean
+        default: false
+      - name: image
+        label: Original Article Image (upload to public/images/)
+        type: image
+        required: true
+      - name: imageCaption
+        label: Image Caption
+        type: string
+      - name: imageCredit
+        label: Image Credit
+        type: string
+      - name: imageSourceUrl
+        label: Original Image Source URL
+        type: string
+      - name: articleTheme
+        label: Per-Article Theme
+        type: object
+        fields:
+          - name: mode
+            label: Color Mode
+            type: select
+            default: dark
+            options:
+              values: [dark, light]
+          - name: heroLayout
+            label: Hero Layout
+            type: select
+            default: cinematic
+            options:
+              values: [cinematic, split, minimal]
+          - name: autoFromImage
+            label: Auto-Adapt Colors From Original Image
+            type: boolean
+            default: true
+          - name: accent
+            label: Optional Manual Accent Hex (e.g. #d97706)
+            type: string
+          - name: background
+            label: Optional Manual Background Hex (e.g. #07060a)
+            type: string
+          - name: fontStyle
+            label: Headline Typography
+            type: select
+            default: editorial
+            options:
+              values: [editorial, modern]
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: keyTakeaways
+        label: Key Findings (also used for X & LinkedIn drafts)
+        type: string
+        list: true
+      - name: body
+        label: Article Body
+        type: rich-text
+
+  - name: skyEvents
+    label: Upcoming Sky Events
+    type: file
+    path: src/data/skyEvents.json
+    fields:
+      - name: title
+        label: Event Title
+        type: string
+      - name: date
+        label: Date (YYYY-MM-DD)
+        type: string
+      - name: window
+        label: Viewing Window
+        type: string
+      - name: visibility
+        label: Visibility Region
+        type: string
+      - name: type
+        label: Event Type
+        type: string
+      - name: notes
+        label: Observing Notes
+        type: text

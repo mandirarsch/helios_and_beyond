@@ -1,0 +1,1159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import skyEvents from '../data/skyEvents.json';
+import { withBase } from '../lib/url';
+
+const curiosityHooks: Record<string, string> = {
+  'geminid-meteor-shower': 'Why does December’s richest meteor shower come from a rocky asteroid instead of an icy comet?',
+  'northern-lights-aurora': 'In 1859, auroras blazed so brightly that people read newspapers at midnight as far south as Cuba.',
+  'winter-solstice': 'Why did 5,000-year-old Neolithic builders align stone chambers to catch a single beam of solstice sunrise?',
+  'jupiter-evening-altitude': 'In 1676, timing eclipses of Jupiter’s moon Io yielded the first measurement of the speed of light.',
+  'quadrantid-meteor-shower': 'Named after a vanished 1795 constellation—and compressed into a razor-sharp 6-hour fireball peak.',
+};
+
+const sortedEvents = [...skyEvents].sort((a, b) => a.date.localeCompare(b.date));
+const nextEvent = sortedEvents[0];
+---
+
+<BaseLayout
+  title="Sky Calendar — Look Up Tonight"
+  description="Live countdowns, Moon phase tracker, and interactive science & history pages for upcoming meteor showers, auroras, solstices, and planetary events."
+  articleTheme={{
+    mode: 'dark',
+    heroLayout: 'minimal',
+    autoFromImage: false,
+    background: '#070e22',
+    surface: '#101b3a',
+    accent: '#60a5fa',
+    fontStyle: 'editorial',
+  }}
+>
+  <!-- SEASONAL SKY CANVAS (Auto-detects Winter/Christmas, Spring, Summer, Autumn) -->
+  <canvas id="season-canvas" class="season-bg" aria-hidden="true"></canvas>
+
+  <section class="container sky-shell">
+    <!-- TOP HEADER + LIVE MOON PHASE & DARKNESS WIDGET -->
+    <header class="sky-hero">
+      <div class="sky-hero-copy">
+        <div class="season-row">
+          <span class="pill" id="season-pill">❄️ Winter &amp; Christmas Sky</span>
+          <div class="season-switcher" role="group" aria-label="Preview seasonal sky">
+            <button type="button" class="season-btn" data-season="winter" title="Winter / Christmas">❄️</button>
+            <button type="button" class="season-btn" data-season="spring" title="Spring Equinox">🌸</button>
+            <button type="button" class="season-btn" data-season="summer" title="Summer Milky Way">☀️</button>
+            <button type="button" class="season-btn" data-season="autumn" title="Autumn Harvest">🍂</button>
+          </div>
+        </div>
+        <h1 class="sky-title">
+          What’s unfolding in the <em>night sky</em> next?
+        </h1>
+        <p class="sky-sub">
+          Every celestial event below opens into its own <strong>live animated simulation</strong>
+          (meteors, shimmering auroras, orbiting moons), complete with the orbital physics and human
+          history behind it.
+        </p>
+      </div>
+
+      <!-- Live Tonight's Moon & Sky Darkness Card (3D Tilt) -->
+      <div class="panel moon-widget tilt-3d">
+        <div class="glare-layer" aria-hidden="true"></div>
+        <div class="moon-orb-wrap" aria-hidden="true">
+          <div class="moon-orb" id="moon-orb"></div>
+        </div>
+        <div class="moon-info">
+          <span class="mono" style="font-size: 0.68rem; color: var(--accent); letter-spacing: 0.1em;">
+            TONIGHT’S LUNAR PHASE
+          </span>
+          <strong id="moon-phase-name" style="font-size: 1.2rem; display: block; margin: 0.2rem 0;">
+            Calculating...
+          </strong>
+          <div class="mono" id="moon-illum-text" style="font-size: 0.78rem; color: var(--text-secondary);">
+            --% illuminated
+          </div>
+          <div id="sky-quality-pill" class="quality-badge mono" style="margin-top: 0.55rem;">
+            Checking sky darkness...
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- LIVE NEXT-EVENT COUNTDOWN SPOTLIGHT (3D Glass Plaque) -->
+    {nextEvent && (
+      <div
+        class="panel countdown-banner tilt-3d"
+        data-next-date={nextEvent.date}
+        style={`--spot-accent: ${nextEvent.accent};`}
+      >
+        <div class="glare-layer" aria-hidden="true"></div>
+        <div class="cd-left">
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin-bottom:0.5rem;">
+            <span class="pill" style={`color:${nextEvent.accent}; border-color:${nextEvent.accent};`}>
+              NEXT UP · {nextEvent.type}
+            </span>
+            <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);">
+              {nextEvent.window}
+            </span>
+          </div>
+          <h2 class="cd-title">{nextEvent.title}</h2>
+          <p class="cd-hook">
+            {curiosityHooks[nextEvent.slug] ?? nextEvent.notes}
+          </p>
+        </div>
+
+        <div class="cd-right">
+          <div class="cd-timer mono" id="live-countdown">
+            <div class="cd-unit"><strong id="cd-days">--</strong><span>DAYS</span></div>
+            <div class="cd-unit"><strong id="cd-hrs">--</strong><span>HRS</span></div>
+            <div class="cd-unit"><strong id="cd-min">--</strong><span>MIN</span></div>
+            <div class="cd-unit"><strong id="cd-sec">--</strong><span>SEC</span></div>
+          </div>
+          <a href={withBase(`/sky-calendar/${nextEvent.slug}`)} class="btn btn-primary" style="width:100%; justify-content:center;">
+            Watch Live Animation &amp; Science →
+          </a>
+        </div>
+      </div>
+    )}
+
+    <!-- FILTER TABS -->
+    <div class="filter-row">
+      <div class="filter-tabs" role="tablist" aria-label="Filter sky events">
+        <button type="button" class="filter-btn is-active" data-effect="all">All Events</button>
+        <button type="button" class="filter-btn" data-effect="meteor-shower">☄️ Meteor Showers</button>
+        <button type="button" class="filter-btn" data-effect="aurora">🌌 Northern Lights</button>
+        <button type="button" class="filter-btn" data-effect="planet">🪐 Planetary</button>
+        <button type="button" class="filter-btn" data-effect="solstice">☀️ Orbital / Solstice</button>
+      </div>
+      <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">
+        {sortedEvents.length} curated celestial events
+      </span>
+    </div>
+
+    <!-- CATCHY 3D EVENT CARDS -->
+    <div class="calendar-grid" id="calendar-grid">
+      {sortedEvents.map((ev) => (
+        <a
+          href={withBase(`/sky-calendar/${ev.slug}`)}
+          class={`panel calendar-card tilt-3d effect-${ev.effect}`}
+          data-effect={ev.effect}
+          data-event-date={ev.date}
+          style={`--ev-accent: ${ev.accent};`}
+        >
+          <div class="glare-layer" aria-hidden="true"></div>
+          <div class="card-banner">
+            <span class="banner-type mono">{ev.type}</span>
+            <span class="banner-days mono" data-days-badge>Upcoming</span>
+          </div>
+
+          <div class="card-inner">
+            <div class="mono" style="font-size: 0.75rem; color: var(--ev-accent);">
+              {ev.window}
+            </div>
+            <h2 class="event-title">{ev.title}</h2>
+
+            <p class="curiosity-hook">
+              “{curiosityHooks[ev.slug] ?? ev.notes}”
+            </p>
+
+            <div class="event-specs mono">
+              <div><span>ORIGIN</span><strong>{ev.parentBody}</strong></div>
+              <div><span>HIGHLIGHT</span><strong>{ev.peakMetric}</strong></div>
+            </div>
+
+            <div class="event-footer mono">
+              <span>{ev.visibility}</span>
+              <span class="event-cta">Open Live Simulation →</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // 1. Live Moon Phase & Sky Darkness Calculation
+  const now = new Date();
+  const jd = now.getTime() / 86400000 + 2440587.5;
+  const synodic = 29.53058867;
+  const age = (((jd - 2451550.26) % synodic) + synodic) % synodic;
+  const illum = Math.round(((1 - Math.cos((2 * Math.PI * age) / synodic)) / 2) * 100);
+
+  let phase = 'Waxing';
+  if (age < 1.8 || age > 27.7) phase = 'New Moon';
+  else if (age < 7.4) phase = 'Waxing Crescent';
+  else if (age < 9.2) phase = 'First Quarter';
+  else if (age < 13.8) phase = 'Waxing Gibbous';
+  else if (age < 15.8) phase = 'Full Moon';
+  else if (age < 21.2) phase = 'Waning Gibbous';
+  else if (age < 23.0) phase = 'Last Quarter';
+  else phase = 'Waning Crescent';
+
+  const nameEl = document.getElementById('moon-phase-name');
+  const illumEl = document.getElementById('moon-illum-text');
+  const qualEl = document.getElementById('sky-quality-pill');
+  const orbEl = document.getElementById('moon-orb');
+
+  if (nameEl) nameEl.textContent = phase;
+  if (illumEl) illumEl.textContent = `${illum}% illuminated · Age ${age.toFixed(1)}d`;
+  if (qualEl) {
+    qualEl.textContent =
+      illum <= 25
+        ? '★ Prime Dark Sky for Meteors & Nebulae'
+        : illum <= 65
+          ? '◐ Moderate Moonlight · Great for Planets'
+          : '● Bright Moon · Ideal for Lunar & Planetary Views';
+  }
+  if (orbEl) {
+    // Visual shadow shift based on illumination
+    const shadow = Math.round((1 - illum / 100) * 48);
+    orbEl.style.boxShadow = `inset ${age < synodic / 2 ? -shadow : shadow}px 0 12px 0 rgba(5, 9, 24, 0.92), 0 0 22px rgba(147, 197, 253, 0.35)`;
+  }
+
+  // 2. Live Countdown to Next Event
+  const banner = document.querySelector('.countdown-banner') as HTMLElement | null;
+  const targetStr = banner?.dataset.nextDate;
+  if (targetStr) {
+    const targetMs = new Date(`${targetStr}T21:00:00Z`).getTime();
+    function tick() {
+      const diff = Math.max(0, targetMs - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const set = (id: string, val: number) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val).padStart(2, '0');
+      };
+      set('cd-days', d);
+      set('cd-hrs', h);
+      set('cd-min', m);
+      set('cd-sec', s);
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // 3. Relative Days Badges on Each Card
+  document.querySelectorAll('.calendar-card').forEach((card) => {
+    const dt = (card as HTMLElement).dataset.eventDate;
+    const badge = card.querySelector('[data-days-badge]');
+    if (!dt || !badge) return;
+    const days = Math.ceil((new Date(`${dt}T21:00:00Z`).getTime() - Date.now()) / 86400000);
+    badge.textContent = days <= 0 ? 'Happening Now ✦' : `In ${days} day${days === 1 ? '' : 's'}`;
+  });
+
+  // 4. Category Filter
+  const btns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('#calendar-grid .calendar-card');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const eff = btn.getAttribute('data-effect');
+      btns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      cards.forEach((card) => {
+        const ceff = card.getAttribute('data-effect');
+        (card as HTMLElement).style.display = eff === 'all' || ceff === eff ? 'flex' : 'none';
+      });
+    });
+  });
+
+  // 5. Interactive 3D Card Tilt + Specular Ice Glint
+  document.querySelectorAll('.tilt-3d').forEach((el) => {
+    const card = el as HTMLElement;
+    const glare = card.querySelector('.glare-layer') as HTMLElement | null;
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rotY = (px - 0.5) * 11;
+      const rotX = (0.5 - py) * 9;
+      card.style.transform = `perspective(1100px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-6px)`;
+      if (glare) {
+        glare.style.opacity = '1';
+        glare.style.background = `radial-gradient(circle 280px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255, 255, 255, 0.16), transparent 68%)`;
+      }
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      if (glare) glare.style.opacity = '0';
+    });
+  });
+
+  // 6. Automatic 3D Parallax Seasonal Sky Background (Winter/Christmas, Spring, Summer, Autumn)
+  const sCanvas = document.getElementById('season-canvas') as HTMLCanvasElement | null;
+  const seasonPill = document.getElementById('season-pill');
+  const seasonBtns = document.querySelectorAll('.season-btn');
+
+  type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+  function detectSeason(): Season {
+    const m = new Date().getMonth(); // 0=Jan .. 11=Dec
+    if (m === 11 || m === 0 || m === 1) return 'winter';
+    if (m >= 2 && m <= 4) return 'spring';
+    if (m >= 5 && m <= 7) return 'summer';
+    return 'autumn';
+  }
+
+  const seasonMeta: Record<Season, { label: string; bgTop: string; bgMid: string; bgBot: string; glow: string; accent: string }> = {
+    winter: {
+      label: new Date().getMonth() === 11 ? '❄️ Winter & Christmas Sky' : '❄️ Winter Solstice Sky',
+      bgTop: '#050d20',
+      bgMid: '#0b1e36',
+      bgBot: '#091b26',
+      glow: 'rgba(253, 224, 71, 0.16)',
+      accent: '#93c5fd',
+    },
+    spring: {
+      label: '🌸 Spring Equinox Sky',
+      bgTop: '#0c0d24',
+      bgMid: '#18193d',
+      bgBot: '#131d36',
+      glow: 'rgba(244, 114, 182, 0.14)',
+      accent: '#f9a8d4',
+    },
+    summer: {
+      label: '☀️ Summer Milky Way Sky',
+      bgTop: '#060a1f',
+      bgMid: '#111b44',
+      bgBot: '#0d2238',
+      glow: 'rgba(56, 189, 248, 0.16)',
+      accent: '#38bdf8',
+    },
+    autumn: {
+      label: '🍂 Autumn Harvest Sky',
+      bgTop: '#120b1c',
+      bgMid: '#241428',
+      bgBot: '#1c1520',
+      glow: 'rgba(251, 146, 60, 0.16)',
+      accent: '#fb923c',
+    },
+  };
+
+  let activeSeason: Season = detectSeason();
+
+  function applySeason(s: Season) {
+    activeSeason = s;
+    const meta = seasonMeta[s];
+    if (seasonPill) seasonPill.textContent = meta.label;
+    document.documentElement.style.setProperty('--accent', meta.accent);
+    seasonBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-season') === s));
+  }
+  applySeason(activeSeason);
+
+  seasonBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      const s = b.getAttribute('data-season') as Season | null;
+      if (s) applySeason(s);
+    });
+  });
+
+  if (sCanvas) {
+    const sctx = sCanvas.getContext('2d');
+    let SW = 0, SH = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let camX = 0, camY = 0, curCamX = 0, curCamY = 0;
+
+    interface StarItem { x: number; y: number; r: number; tw: number; c: string; depth: number; }
+    interface FlakeItem {
+      x: number; y: number; z: number; vy: number;
+      baseR: number; a: number; phase: number; rot: number; spin: number; crystal: boolean;
+    }
+
+    const bgStars: StarItem[] = [];
+    const motes: FlakeItem[] = [];
+
+    window.addEventListener('mousemove', (e) => {
+      camX = e.clientX / window.innerWidth - 0.5;
+      camY = e.clientY / window.innerHeight - 0.5;
+    });
+
+    function resizeSeason() {
+      if (!sCanvas || !sctx) return;
+      SW = window.innerWidth;
+      SH = window.innerHeight;
+      sCanvas.width = SW * dpr;
+      sCanvas.height = SH * dpr;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bgStars.length = 0;
+      const starCols = ['#e0f2fe', '#ffffff', '#fef3c7', '#bae6fd'];
+      for (let i = 0; i < 105; i++) {
+        bgStars.push({
+          x: Math.random() * SW,
+          y: Math.random() * SH * 0.85,
+          r: Math.random() * 1.45 + 0.3,
+          tw: Math.random() * 0.02 + 0.005,
+          c: starCols[Math.floor(Math.random() * starCols.length)],
+          depth: 6 + Math.random() * 18,
+        });
+      }
+
+      motes.length = 0;
+      // True 3D z-depth crystalline snowflakes (0.3 = far background, 1.4 = close foreground)
+      for (let i = 0; i < 72; i++) {
+        const z = 0.3 + Math.random() * 1.15;
+        const isCrystal = i < 34;
+        motes.push({
+          x: Math.random() * SW,
+          y: Math.random() * SH,
+          z,
+          vy: (0.35 + Math.random() * 0.55) * z,
+          baseR: isCrystal ? 5.5 + Math.random() * 6.5 : 1.4 + Math.random() * 1.8,
+          a: isCrystal ? 0.28 + Math.random() * 0.45 : 0.2 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.015,
+          crystal: isCrystal,
+        });
+      }
+      // Sort back-to-front by z for authentic 3D layering
+      motes.sort((a, b) => a.z - b.z);
+    }
+    resizeSeason();
+    window.addEventListener('resize', resizeSeason);
+
+    function drawSnowflake(x: number, y: number, r: number, rot: number, alpha: number) {
+      if (!sctx) return;
+      sctx.save();
+      sctx.translate(x, y);
+      sctx.rotate(rot);
+      sctx.globalAlpha = alpha;
+      sctx.strokeStyle = '#e6f4ff';
+      sctx.lineWidth = r > 9 ? 1.25 : 0.95;
+      sctx.lineCap = 'round';
+
+      // 6 symmetric dendritic crystal arms
+      for (let i = 0; i < 6; i++) {
+        sctx.rotate(Math.PI / 3);
+        sctx.beginPath();
+        sctx.moveTo(0, 0);
+        sctx.lineTo(0, -r);
+        // Inner & outer crystal side-branches
+        const b1 = r * 0.48;
+        const b2 = r * 0.74;
+        const s1 = r * 0.28;
+        const s2 = r * 0.2;
+        sctx.moveTo(0, -b1);
+        sctx.lineTo(-s1 * 0.7, -b1 - s1 * 0.7);
+        sctx.moveTo(0, -b1);
+        sctx.lineTo(s1 * 0.7, -b1 - s1 * 0.7);
+        sctx.moveTo(0, -b2);
+        sctx.lineTo(-s2 * 0.7, -b2 - s2 * 0.7);
+        sctx.moveTo(0, -b2);
+        sctx.lineTo(s2 * 0.7, -b2 - s2 * 0.7);
+        sctx.stroke();
+      }
+      // Delicate center crystal glint
+      sctx.fillStyle = '#ffffff';
+      sctx.beginPath();
+      sctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.restore();
+    }
+
+    function draw3DPine(x: number, y: number, h: number, scale: number) {
+      if (!sctx) return;
+      const w = h * 0.42;
+      // Ground shadow
+      sctx.fillStyle = 'rgba(2, 6, 18, 0.45)';
+      sctx.beginPath();
+      sctx.ellipse(x + w * 0.2, y + 3, w * 0.65, 4 * scale, 0, 0, Math.PI * 2);
+      sctx.fill();
+
+      // Trunk
+      sctx.fillStyle = '#1b1412';
+      sctx.fillRect(x - 2.2 * scale, y - 6 * scale, 4.4 * scale, 9 * scale);
+
+      // 3 stacked 3D bough tiers (moonlit left facet + deep-shadow right facet + snow cap)
+      const tiers = [
+        { top: -h, bot: -h * 0.56, halfW: w * 0.48 },
+        { top: -h * 0.72, bot: -h * 0.28, halfW: w * 0.74 },
+        { top: -h * 0.42, bot: -4 * scale, halfW: w },
+      ];
+      for (const tr of tiers) {
+        // Moonlit left 3D face
+        sctx.fillStyle = '#16354d';
+        sctx.beginPath();
+        sctx.moveTo(x, y + tr.top);
+        sctx.lineTo(x - tr.halfW, y + tr.bot);
+        sctx.lineTo(x, y + tr.bot + 3 * scale);
+        sctx.closePath();
+        sctx.fill();
+
+        // Shadowed right 3D face
+        sctx.fillStyle = '#091a2c';
+        sctx.beginPath();
+        sctx.moveTo(x, y + tr.top);
+        sctx.lineTo(x + tr.halfW, y + tr.bot);
+        sctx.lineTo(x, y + tr.bot + 3 * scale);
+        sctx.closePath();
+        sctx.fill();
+
+        // Crisp snow cap on sunlit left slope
+        sctx.fillStyle = 'rgba(219, 239, 255, 0.78)';
+        sctx.beginPath();
+        sctx.moveTo(x, y + tr.top);
+        sctx.lineTo(x - tr.halfW * 0.65, y + tr.top + (tr.bot - tr.top) * 0.55);
+        sctx.lineTo(x - tr.halfW * 0.12, y + tr.top + (tr.bot - tr.top) * 0.38);
+        sctx.closePath();
+        sctx.fill();
+      }
+    }
+
+    function draw3DHouse(x: number, y: number, w: number, h: number, t: number) {
+      if (!sctx) return;
+      const depthX = w * 0.52;
+      const depthY = -h * 0.18;
+      const roofH = h * 0.62;
+
+      // Warm glow cast onto snow in front of the house
+      const snowGlow = sctx.createRadialGradient(x + w * 0.5, y + 6, 2, x + w * 0.5, y + 6, w * 1.1);
+      snowGlow.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
+      snowGlow.addColorStop(1, 'transparent');
+      sctx.fillStyle = snowGlow;
+      sctx.beginPath();
+      sctx.ellipse(x + w * 0.5, y + 6, w * 1.1, 12, 0, 0, Math.PI * 2);
+      sctx.fill();
+
+      // 3D Shaded Side Wall (right perspective face)
+      sctx.fillStyle = '#0c1a30';
+      sctx.beginPath();
+      sctx.moveTo(x + w, y);
+      sctx.lineTo(x + w + depthX, y + depthY);
+      sctx.lineTo(x + w + depthX, y - h + depthY);
+      sctx.lineTo(x + w, y - h);
+      sctx.closePath();
+      sctx.fill();
+
+      // 3D Front Gable Wall (moonlit face)
+      sctx.fillStyle = '#182c4a';
+      sctx.beginPath();
+      sctx.moveTo(x, y);
+      sctx.lineTo(x + w, y);
+      sctx.lineTo(x + w, y - h);
+      sctx.lineTo(x + w * 0.5, y - h - roofH);
+      sctx.lineTo(x, y - h);
+      sctx.closePath();
+      sctx.fill();
+
+      // 3D Sloped Roof Side (snow-covered plane)
+      sctx.fillStyle = '#cfe7fc';
+      sctx.beginPath();
+      sctx.moveTo(x + w * 0.5, y - h - roofH);
+      sctx.lineTo(x + w * 0.5 + depthX, y - h - roofH + depthY);
+      sctx.lineTo(x + w + depthX + 3, y - h + depthY + 2);
+      sctx.lineTo(x + w + 3, y - h + 2);
+      sctx.closePath();
+      sctx.fill();
+
+      // Snow eaves on front gable edge
+      sctx.strokeStyle = '#eff8ff';
+      sctx.lineWidth = 2.6;
+      sctx.lineCap = 'round';
+      sctx.beginPath();
+      sctx.moveTo(x - 3, y - h + 2);
+      sctx.lineTo(x + w * 0.5, y - h - roofH);
+      sctx.lineTo(x + w + 3, y - h + 2);
+      sctx.stroke();
+
+      // Chimney + drifting warm smoke puffs
+      const chX = x + w * 0.72 + depthX * 0.45;
+      const chY = y - h - roofH * 0.72 + depthY * 0.45;
+      sctx.fillStyle = '#1e293b';
+      sctx.fillRect(chX - 3, chY - 9, 6, 11);
+      for (let k = 0; k < 3; k++) {
+        const lift = ((t * 14 + k * 14) % 42);
+        const a = (1 - lift / 42) * 0.25;
+        sctx.fillStyle = `rgba(226, 232, 240, ${a})`;
+        sctx.beginPath();
+        sctx.arc(chX + Math.sin(t + k) * 5 + lift * 0.18, chY - 12 - lift, 2.8 + lift * 0.12, 0, Math.PI * 2);
+        sctx.fill();
+      }
+
+      // Warm Glowing Front Windows + Side Window
+      sctx.fillStyle = '#fde047';
+      sctx.shadowColor = 'rgba(251, 191, 36, 0.85)';
+      sctx.shadowBlur = 10;
+      sctx.fillRect(x + w * 0.2, y - h * 0.65, w * 0.22, h * 0.26);
+      sctx.fillRect(x + w * 0.58, y - h * 0.65, w * 0.22, h * 0.26);
+      // Warm side window
+      sctx.fillStyle = '#f59e0b';
+      sctx.fillRect(x + w + depthX * 0.35, y - h * 0.62 + depthY * 0.35, depthX * 0.3, h * 0.22);
+      sctx.shadowBlur = 0;
+    }
+
+    function drawWinterHorizon(t: number) {
+      if (!sctx) return;
+      const base = SH;
+
+      // LAYER 1: Distant 3D Faceted Snowy Mountain Peaks (slow parallax)
+      sctx.save();
+      sctx.translate(-curCamX * 10, 0);
+      const peaks = [
+        { x: SW * 0.14, w: 220, h: 118 },
+        { x: SW * 0.42, w: 260, h: 98 },
+        { x: SW * 0.72, w: 280, h: 128 },
+        { x: SW * 0.96, w: 220, h: 108 },
+      ];
+      for (const pk of peaks) {
+        // Moonlit left mountain facet
+        sctx.fillStyle = 'rgba(28, 52, 88, 0.52)';
+        sctx.beginPath();
+        sctx.moveTo(pk.x, base - pk.h);
+        sctx.lineTo(pk.x - pk.w * 0.55, base);
+        sctx.lineTo(pk.x, base);
+        sctx.closePath();
+        sctx.fill();
+        // Shadowed right mountain facet
+        sctx.fillStyle = 'rgba(9, 20, 42, 0.72)';
+        sctx.beginPath();
+        sctx.moveTo(pk.x, base - pk.h);
+        sctx.lineTo(pk.x + pk.w * 0.55, base);
+        sctx.lineTo(pk.x, base);
+        sctx.closePath();
+        sctx.fill();
+      }
+      sctx.restore();
+
+      // LAYER 2: Mid-ground 3D Snowy Ridge + Houses + Observatory + Pines
+      sctx.save();
+      sctx.translate(-curCamX * 22, 0);
+
+      const ridgeGrad = sctx.createLinearGradient(0, base - 78, 0, base);
+      ridgeGrad.addColorStop(0, '#132747');
+      ridgeGrad.addColorStop(0.35, '#0b1933');
+      ridgeGrad.addColorStop(1, '#060f22');
+      sctx.fillStyle = ridgeGrad;
+      sctx.beginPath();
+      sctx.moveTo(-40, base);
+      sctx.lineTo(-40, base - 48);
+      sctx.quadraticCurveTo(SW * 0.24, base - 82, SW * 0.52, base - 48);
+      sctx.quadraticCurveTo(SW * 0.78, base - 22, SW + 40, base - 64);
+      sctx.lineTo(SW + 40, base);
+      sctx.closePath();
+      sctx.fill();
+
+      // 3D Cozy Winter Cottages nestled in the snow
+      draw3DHouse(SW * 0.11, base - 50, 34, 24, t);
+      draw3DHouse(SW * 0.18, base - 44, 26, 19, t + 1.4);
+      draw3DHouse(SW * 0.74, base - 38, 30, 21, t + 2.6);
+
+      // 3D Shaded Astronomical Observatory Dome on the right hill
+      const ox = SW * 0.87;
+      const oy = base - 52;
+      const domeGrad = sctx.createRadialGradient(ox - 9, oy - 9, 3, ox, oy, 26);
+      domeGrad.addColorStop(0, '#3b5c8a');
+      domeGrad.addColorStop(0.55, '#172b4d');
+      domeGrad.addColorStop(1, '#071224');
+      sctx.fillStyle = domeGrad;
+      sctx.beginPath();
+      sctx.arc(ox, oy, 24, Math.PI, 0);
+      sctx.lineTo(ox + 24, oy + 20);
+      sctx.lineTo(ox - 24, oy + 20);
+      sctx.closePath();
+      sctx.fill();
+
+      // Glowing open dome slit + warm interior light
+      sctx.strokeStyle = 'rgba(253, 224, 71, 0.82)';
+      sctx.lineWidth = 2.6;
+      sctx.beginPath();
+      sctx.arc(ox, oy, 23, Math.PI * 1.32, Math.PI * 1.48);
+      sctx.stroke();
+      sctx.fillStyle = '#fde047';
+      sctx.fillRect(ox - 4, oy + 5, 8, 6);
+
+      // Mid-ground 3D Tiered Snow Pines
+      draw3DPine(SW * 0.05, base - 46, 52, 1.0);
+      draw3DPine(SW * 0.085, base - 48, 38, 0.85);
+      draw3DPine(SW * 0.24, base - 54, 46, 0.95);
+      draw3DPine(SW * 0.70, base - 36, 44, 0.9);
+      draw3DPine(SW * 0.81, base - 44, 50, 1.0);
+      draw3DPine(SW * 0.94, base - 54, 56, 1.05);
+      sctx.restore();
+
+      // LAYER 3: Foreground 3D Pines & Snow Drift (strongest parallax depth)
+      sctx.save();
+      sctx.translate(-curCamX * 38, 0);
+      draw3DPine(SW * 0.02, base - 10, 74, 1.25);
+      draw3DPine(SW * 0.97, base - 8, 70, 1.2);
+      sctx.restore();
+    }
+
+    function drawSeason() {
+      if (!sctx) return;
+      const t = performance.now() * 0.001;
+      const meta = seasonMeta[activeSeason];
+      curCamX += (camX - curCamX) * 0.05;
+      curCamY += (camY - curCamY) * 0.05;
+
+      const bg = sctx.createLinearGradient(0, 0, 0, SH);
+      bg.addColorStop(0, meta.bgTop);
+      bg.addColorStop(0.55, meta.bgMid);
+      bg.addColorStop(1, meta.bgBot);
+      sctx.fillStyle = bg;
+      sctx.fillRect(0, 0, SW, SH);
+
+      // Subtle Winter Aurora Ribbon high in the frosty sky (3D parallax)
+      if (activeSeason === 'winter') {
+        sctx.save();
+        sctx.globalCompositeOperation = 'screen';
+        for (let x = 0; x < SW; x += 14) {
+          const wave = Math.sin(x * 0.004 + t * 0.45) * 32 + Math.cos(x * 0.008 - t * 0.3) * 16;
+          const y0 = SH * 0.14 + wave - curCamY * 18;
+          const ag = sctx.createLinearGradient(x, y0 - 70, x, y0 + 95);
+          ag.addColorStop(0, 'transparent');
+          ag.addColorStop(0.45, 'rgba(52, 211, 153, 0.09)');
+          ag.addColorStop(0.7, 'rgba(96, 165, 250, 0.07)');
+          ag.addColorStop(1, 'transparent');
+          sctx.fillStyle = ag;
+          sctx.fillRect(x, y0 - 70, 15, 165);
+        }
+        sctx.restore();
+      }
+
+      // Seasonal atmospheric glow
+      const gx = SW * 0.84 - curCamX * 26;
+      const gy = SH * 0.15 - curCamY * 18;
+      const glow = sctx.createRadialGradient(gx, gy, 10, gx, gy, SW * 0.42);
+      glow.addColorStop(0, meta.glow);
+      glow.addColorStop(1, 'transparent');
+      sctx.fillStyle = glow;
+      sctx.fillRect(0, 0, SW, SH);
+
+      // Twinkling stars with 3D depth parallax
+      for (const st of bgStars) {
+        const a = 0.25 + 0.55 * Math.abs(Math.sin(t * st.tw * 25 + st.x));
+        sctx.globalAlpha = a;
+        sctx.fillStyle = st.c;
+        sctx.beginPath();
+        sctx.arc(st.x - curCamX * st.depth, st.y - curCamY * (st.depth * 0.7), st.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      sctx.globalAlpha = 1;
+
+      // Winter Christmas Star + Atmospheric Ice Halo
+      if (activeSeason === 'winter') {
+        const bx = gx, by = gy;
+        const pulse = 1 + Math.sin(t * 2.0) * 0.1;
+
+        sctx.strokeStyle = 'rgba(186, 230, 253, 0.14)';
+        sctx.lineWidth = 1.5;
+        sctx.beginPath();
+        sctx.arc(bx, by, 54, 0, Math.PI * 2);
+        sctx.stroke();
+
+        const sg = sctx.createRadialGradient(bx, by, 2, bx, by, 46 * pulse);
+        sg.addColorStop(0, '#ffffff');
+        sg.addColorStop(0.25, 'rgba(254, 240, 138, 0.88)');
+        sg.addColorStop(0.6, 'rgba(251, 191, 36, 0.22)');
+        sg.addColorStop(1, 'transparent');
+        sctx.fillStyle = sg;
+        sctx.beginPath();
+        sctx.arc(bx, by, 46 * pulse, 0, Math.PI * 2);
+        sctx.fill();
+
+        sctx.save();
+        sctx.strokeStyle = 'rgba(254, 249, 195, 0.78)';
+        sctx.lineWidth = 1.35;
+        sctx.beginPath();
+        sctx.moveTo(bx - 38 * pulse, by); sctx.lineTo(bx + 38 * pulse, by);
+        sctx.moveTo(bx, by - 48 * pulse); sctx.lineTo(bx, by + 48 * pulse);
+        sctx.stroke();
+        sctx.strokeStyle = 'rgba(254, 249, 195, 0.4)';
+        sctx.lineWidth = 1;
+        sctx.beginPath();
+        sctx.moveTo(bx - 19 * pulse, by - 19 * pulse); sctx.lineTo(bx + 19 * pulse, by + 19 * pulse);
+        sctx.moveTo(bx + 19 * pulse, by - 19 * pulse); sctx.lineTo(bx - 19 * pulse, by + 19 * pulse);
+        sctx.stroke();
+        sctx.restore();
+
+        drawWinterHorizon(t);
+      }
+
+      // True 3D Z-Depth Crystalline Snowflakes (or seasonal motes)
+      for (const m of motes) {
+        const px = m.x - curCamX * (m.z * 36);
+        const py = m.y - curCamY * (m.z * 22);
+        const r = m.baseR * m.z;
+
+        if (activeSeason === 'winter') {
+          m.x += Math.sin(t * 0.9 + m.phase) * 0.55 * m.z + curCamX * 0.7 * m.z;
+          m.y += m.vy;
+          m.rot += m.spin;
+          if (m.crystal) {
+            drawSnowflake(px, py, r, m.rot, Math.min(0.85, m.a * (0.65 + m.z * 0.45)));
+          } else {
+            sctx.fillStyle = `rgba(224, 242, 254, ${m.a})`;
+            sctx.beginPath();
+            sctx.arc(px, py, r, 0, Math.PI * 2);
+            sctx.fill();
+          }
+        } else if (activeSeason === 'spring') {
+          m.x += Math.cos(t * 0.8 + m.phase) * 0.55 * m.z + curCamX * 0.5;
+          m.y += m.vy * 0.55;
+          sctx.save();
+          sctx.translate(px, py);
+          sctx.rotate(m.rot += m.spin);
+          sctx.fillStyle = `rgba(251, 207, 232, ${m.a * 0.75})`;
+          sctx.beginPath();
+          sctx.ellipse(0, 0, r * 0.55, r * 0.28, 0, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.restore();
+        } else if (activeSeason === 'summer') {
+          m.x += Math.sin(t * 1.1 + m.phase) * 0.6 * m.z;
+          m.y -= m.vy * 0.35;
+          const blink = 0.25 + 0.75 * Math.abs(Math.sin(t * 2 + m.phase));
+          sctx.fillStyle = `rgba(253, 224, 71, ${m.a * blink})`;
+          sctx.beginPath();
+          sctx.arc(px, py, Math.min(r, 2.8), 0, Math.PI * 2);
+          sctx.fill();
+        } else {
+          m.x += 0.35 + Math.sin(t + m.phase) * 0.45 * m.z + curCamX * 0.5;
+          m.y += m.vy * 0.6;
+          sctx.save();
+          sctx.translate(px, py);
+          sctx.rotate(m.rot += m.spin);
+          sctx.fillStyle = `rgba(251, 146, 60, ${m.a * 0.72})`;
+          sctx.beginPath();
+          sctx.ellipse(0, 0, r * 0.55, r * 0.26, 0, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.restore();
+        }
+
+        if (m.y > SH + 28) { m.y = -28; m.x = Math.random() * SW; }
+        if (m.y < -28) { m.y = SH + 28; m.x = Math.random() * SW; }
+        if (m.x > SW + 28) m.x = -28;
+        if (m.x < -28) m.x = SW + 28;
+      }
+
+      requestAnimationFrame(drawSeason);
+    }
+    drawSeason();
+  }
+</script>
+
+<style>
+  .season-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+  .sky-shell {
+    position: relative;
+    z-index: 2;
+    padding-top: 3rem;
+  }
+  .sky-shell .panel {
+    background: linear-gradient(155deg, rgba(16, 30, 62, 0.8), rgba(7, 15, 34, 0.86));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(186, 230, 253, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .tilt-3d {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    will-change: transform;
+  }
+  .glare-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    z-index: 3;
+  }
+  .tilt-3d > *:not(.glare-layer) {
+    transform: translateZ(18px);
+  }
+  .season-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+  .season-switcher {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: rgba(7, 14, 34, 0.65);
+    border: 1px solid var(--border);
+  }
+  .season-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: grid;
+    place-items: center;
+    transition: all 0.2s ease;
+  }
+  .season-btn:hover,
+  .season-btn.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .sky-hero {
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 2.2rem;
+  }
+  .sky-title {
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    line-height: 1.06;
+    margin: 0.75rem 0 0.75rem;
+    color: #ffffff;
+  }
+  .sky-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .sky-sub {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    margin: 0;
+    max-width: 58ch;
+  }
+
+  /* Moon Widget */
+  .moon-widget {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.35rem 1.45rem;
+  }
+  .moon-orb {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background:
+      radial-gradient(circle at 28% 30%, rgba(148, 163, 184, 0.32) 0 10%, transparent 12%),
+      radial-gradient(circle at 60% 62%, rgba(100, 116, 139, 0.3) 0 14%, transparent 16%),
+      radial-gradient(circle at 52% 28%, rgba(148, 163, 184, 0.22) 0 7%, transparent 9%),
+      radial-gradient(circle at 35% 32%, #ffffff, #dbeafe 42%, #94a3b8 78%, #334155 100%);
+    transform: translateZ(26px);
+  }
+  .quality-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  /* Next-Event Countdown Banner */
+  .countdown-banner {
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: 2rem;
+    align-items: center;
+    padding: 1.8rem 2rem;
+    margin-bottom: 2.5rem;
+    border-left: 4px solid var(--spot-accent);
+    background: linear-gradient(125deg, color-mix(in srgb, var(--spot-accent) 14%, var(--bg-surface)), var(--bg-surface));
+  }
+  .cd-title {
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    margin: 0 0 0.45rem;
+    color: #ffffff;
+  }
+  .cd-hook {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.98rem;
+  }
+  .cd-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .cd-timer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.55rem;
+  }
+  .cd-unit {
+    padding: 0.65rem 0.4rem;
+    border-radius: 10px;
+    background: rgba(5, 10, 26, 0.72);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .cd-unit strong {
+    display: block;
+    font-size: 1.35rem;
+    color: var(--spot-accent);
+    line-height: 1.1;
+  }
+  .cd-unit span {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Filter Row */
+  .filter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.6rem;
+  }
+  .filter-tabs {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.44rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.83rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  /* Catchy Event Cards */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.55rem;
+  }
+  .calendar-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: inherit;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .calendar-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--ev-accent);
+    box-shadow: 0 20px 44px -22px color-mix(in srgb, var(--ev-accent) 45%, transparent);
+    opacity: 1;
+  }
+
+  .card-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1.35rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .effect-meteor-shower .card-banner {
+    background: linear-gradient(115deg, rgba(56, 189, 248, 0.24), rgba(15, 23, 56, 0.85));
+  }
+  .effect-aurora .card-banner {
+    background: linear-gradient(115deg, rgba(52, 211, 153, 0.28), rgba(139, 92, 246, 0.26));
+  }
+  .effect-solstice .card-banner {
+    background: linear-gradient(115deg, rgba(251, 191, 36, 0.26), rgba(194, 65, 12, 0.22));
+  }
+  .effect-planet .card-banner {
+    background: linear-gradient(115deg, rgba(251, 146, 60, 0.26), rgba(30, 41, 82, 0.85));
+  }
+  .banner-type {
+    color: var(--ev-accent);
+    font-weight: 600;
+  }
+  .banner-days {
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(5, 10, 26, 0.65);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .card-inner {
+    padding: 1.35rem 1.45rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.75rem;
+  }
+  .event-title {
+    font-size: 1.52rem;
+    color: #ffffff;
+    margin: 0;
+  }
+  .curiosity-hook {
+    margin: 0;
+    padding-left: 0.85rem;
+    border-left: 2px solid var(--ev-accent);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.02rem;
+    line-height: 1.48;
+    color: var(--text-primary);
+    flex: 1;
+  }
+  .event-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(5, 10, 26, 0.6);
+    border: 1px solid var(--border);
+  }
+  .event-specs span {
+    display: block;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+  .event-specs strong {
+    font-size: 0.78rem;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .event-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .event-cta {
+    color: var(--ev-accent);
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .sky-hero,
+    .countdown-banner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

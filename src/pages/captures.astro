@@ -1,0 +1,232 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+
+const captures = (await getCollection('articles'))
+  .filter((a) => a.data.category === 'captures' || Boolean(a.data.captureSpecs))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+---
+
+<BaseLayout
+  title="Original Captures & Observatory Data"
+  description="Original astrophotography sessions and calibrated observatory releases with acquisition specs."
+  articleTheme={{
+    mode: 'dark',
+    heroLayout: 'minimal',
+    autoFromImage: false,
+    background: '#080716',
+    surface: '#14112b',
+    accent: '#e879f9',
+    fontStyle: 'editorial',
+  }}
+>
+  <!-- PROMINENT 3D CELESTIAL ARMILLARY SPHERE / TELESCOPE OPTICS BACKGROUND -->
+  <canvas id="captures-bg-canvas" class="captures-bg" aria-hidden="true"></canvas>
+
+  <section class="container captures-shell">
+    <span class="pill">Visual Archive · Deep-Sky Optics</span>
+    <h1 style="font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin: 0.65rem 0 0.75rem; color: #ffffff;">
+      Captures &amp; Data
+    </h1>
+    <p style="color: var(--text-secondary); max-width: 62ch; margin-bottom: 2.5rem;">
+      Original astrophotography and observatory imagery, documented with optics, total integration,
+      filters, and sky conditions.
+    </p>
+
+    <div class="captures-grid">
+      {captures.map((article) => (
+        <ArticleCard article={article} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // EXECUTIVE 3D OPTICAL GLASS PRISM & SPECTRAL LIGHT DISPERSION BEAMS
+  const cCanvas = document.getElementById('captures-bg-canvas') as HTMLCanvasElement | null;
+  if (cCanvas) {
+    const ctx = cCanvas.getContext('2d');
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let mx = 0, my = 0, curX = 0, curY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+    });
+
+    function resize() {
+      if (!cCanvas || !ctx) return;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      cCanvas.width = W * dpr;
+      cCanvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // 3D Triangular Optical Prism vertices
+    const prismVerts: [number, number, number][] = [
+      [0, -1.15, -0.75],
+      [-1.05, 0.78, -0.75],
+      [1.05, 0.78, -0.75],
+      [0, -1.15, 0.75],
+      [-1.05, 0.78, 0.75],
+      [1.05, 0.78, 0.75],
+    ];
+    const edges: [number, number][] = [
+      [0, 1], [1, 2], [2, 0],
+      [3, 4], [4, 5], [5, 3],
+      [0, 3], [1, 4], [2, 5],
+    ];
+    const faces: number[][] = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [0, 1, 4, 3],
+      [1, 2, 5, 4],
+      [2, 0, 3, 5],
+    ];
+
+    function projectPrism(v: [number, number, number], rx: number, ry: number, cx: number, cy: number, size: number) {
+      let [x, y, z] = v;
+      // Rotate Y
+      const x1 = x * Math.cos(ry) + z * Math.sin(ry);
+      const z1 = -x * Math.sin(ry) + z * Math.cos(ry);
+      // Rotate X
+      const y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
+      const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+      const p = 5.2 / (5.2 - z2);
+      return { x: cx + x1 * size * p, y: cy + y2 * size * p, z: z2 };
+    }
+
+    function draw() {
+      if (!ctx) return;
+      const t = performance.now() * 0.001;
+      curX += (mx - curX) * 0.045;
+      curY += (my - curY) * 0.045;
+
+      // Sleek observatory studio backdrop
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#070614');
+      bg.addColorStop(0.5, '#0f0c24');
+      bg.addColorStop(1, '#060918');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.68 - curX * 36;
+      const cy = H * 0.48 - curY * 26;
+      const size = Math.min(W, H) * 0.16;
+
+      // 1. Incoming pure white starlight laser beam hitting the prism from upper-left
+      const inGrad = ctx.createLinearGradient(0, cy - H * 0.16, cx - size * 0.45, cy - size * 0.1);
+      inGrad.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
+      inGrad.addColorStop(0.65, 'rgba(224, 242, 254, 0.45)');
+      inGrad.addColorStop(1, 'rgba(255, 255, 255, 0.92)');
+      ctx.strokeStyle = inGrad;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, cy - H * 0.16 + curY * 45);
+      ctx.lineTo(cx - size * 0.35, cy - size * 0.05);
+      ctx.stroke();
+
+      // 2. Fanning Volumetric Spectral Dispersion Beams (H-alpha, Gold, OIII Cyan, Violet)
+      const spectrum = [
+        { color: 'rgba(244, 63, 94, 0.36)', spread: -0.24 },
+        { color: 'rgba(251, 191, 36, 0.34)', spread: -0.11 },
+        { color: 'rgba(52, 211, 153, 0.32)', spread: 0.02 },
+        { color: 'rgba(56, 189, 248, 0.36)', spread: 0.15 },
+        { color: 'rgba(192, 132, 252, 0.36)', spread: 0.28 },
+      ];
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (const band of spectrum) {
+        const endY = cy + (band.spread + curY * 0.15) * H;
+        const bgBand = ctx.createLinearGradient(cx + size * 0.25, cy, W + 40, endY);
+        bgBand.addColorStop(0, band.color);
+        bgBand.addColorStop(1, 'transparent');
+        ctx.fillStyle = bgBand;
+        ctx.beginPath();
+        ctx.moveTo(cx + size * 0.2, cy - 4);
+        ctx.lineTo(W + 40, endY - 38);
+        ctx.lineTo(W + 40, endY + 38);
+        ctx.lineTo(cx + size * 0.2, cy + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Rotating 3D Crystalline Optical Glass Prism
+      const rx = 0.24 + Math.sin(t * 0.5) * 0.14 + curY * 0.45;
+      const ry = t * 0.32 + curX * 0.7;
+      const pts = prismVerts.map((v) => projectPrism(v, rx, ry, cx, cy, size));
+
+      // Translucent refractive glass faces
+      for (let f = 0; f < faces.length; f++) {
+        const face = faces[f];
+        ctx.beginPath();
+        face.forEach((idx, k) => {
+          if (k === 0) ctx.moveTo(pts[idx].x, pts[idx].y);
+          else ctx.lineTo(pts[idx].x, pts[idx].y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = f % 2 === 0 ? 'rgba(224, 242, 254, 0.08)' : 'rgba(232, 121, 249, 0.07)';
+        ctx.fill();
+      }
+
+      // Crisp luminous prism edges
+      ctx.strokeStyle = 'rgba(240, 249, 255, 0.72)';
+      ctx.lineWidth = 1.8;
+      for (const [a, b] of edges) {
+        ctx.beginPath();
+        ctx.moveTo(pts[a].x, pts[a].y);
+        ctx.lineTo(pts[b].x, pts[b].y);
+        ctx.stroke();
+      }
+
+      // Bright internal refraction glint at entry point
+      const glint = ctx.createRadialGradient(cx, cy, 1, cx, cy, 34);
+      glint.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+      glint.addColorStop(0.45, 'rgba(232, 121, 249, 0.35)');
+      glint.addColorStop(1, 'transparent');
+      ctx.fillStyle = glint;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+</script>
+
+<style>
+  .captures-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+  .captures-shell {
+    position: relative;
+    z-index: 2;
+    padding-top: 3.5rem;
+  }
+  .captures-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem 1.75rem;
+  }
+  .captures-grid :global(.article-card) {
+    background: linear-gradient(155deg, rgba(24, 17, 50, 0.72), rgba(10, 8, 26, 0.78));
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    padding: 1.1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(232, 121, 249, 0.22);
+    border-top: 1px solid rgba(255, 255, 255, 0.24);
+  }
+</style>

@@ -1,0 +1,146 @@
+[
+  {
+    "slug": "geminid-meteor-shower",
+    "title": "Geminid Meteor Shower Peak",
+    "date": "2026-12-13",
+    "window": "Dec 13–14 · Best after 10 PM local",
+    "visibility": "Global (best in Northern Hemisphere)",
+    "type": "Meteor Shower",
+    "effect": "meteor-shower",
+    "parentBody": "Asteroid 3200 Phaethon",
+    "peakMetric": "Up to 120 meteors/hour (ZHR)",
+    "accent": "#60a5fa",
+    "notes": "Up to 120 meteors/hour under dark skies from asteroid 3200 Phaethon debris.",
+    "overview": "Every mid-December, Earth plows through a dense ribbon of rocky debris in space, producing the Geminids—widely considered the strongest and most reliable annual meteor shower of the year.",
+    "whyItHappens": "Unlike almost every other major meteor shower—which originates from icy comets—the Geminids come from 3200 Phaethon, a rocky 'active asteroid' whose highly elliptical 1.4-year orbit swings inside Mercury's orbit. Intense solar heating (over 700 °C at perihelion) fractures its surface and ejects millimeter-to-centimeter rocky grains along its path. When Earth crosses this stream at roughly 35 km/s, friction compresses and superheats air in front of each grain at 80–100 km altitude, creating bright, often yellowish or multi-colored streaks radiating from the constellation Gemini.",
+    "history": "Compared to ancient showers like the Perseids or Leonids (recorded for over 1,000 years), the Geminids are remarkably young. They were first reported in 1862 by Robert Greg in England and Benjamin Marsh in the United States, producing only 10–20 meteors per hour. Over the past 160 years, Jupiter's gravitational tug has gradually shifted Phaethon's debris stream closer to Earth's orbit, boosting rates past 100–120 meteors per hour. In 1983, NASA's IRAS infrared satellite finally discovered the mystery parent body—3200 Phaethon—solving a century-old puzzle.",
+    "howToObserve": [
+      "Find a dark sky away from city lights and give your eyes 25 minutes to adapt.",
+      "No telescope needed—recline and scan the sky 40°–60° away from Gemini for the longest trails.",
+      "Activity begins around 9–10 PM local time and peaks around 2 AM when the radiant is highest.",
+      "For photography, use a 14–24mm wide lens at f/2.8, ISO 1600–3200, and continuous 15-second exposures."
+    ],
+    "sources": [
+      {
+        "title": "NASA Science — Geminid Meteor Shower Overview",
+        "url": "https://science.nasa.gov/solar-system/meteors-meteorites/geminids/"
+      },
+      {
+        "title": "International Meteor Organization (IMO) Shower Calendar",
+        "url": "https://www.imo.net/resources/calendar/"
+      }
+    ]
+  },
+  {
+    "slug": "winter-solstice",
+    "title": "Winter Solstice & Longest Northern Night",
+    "date": "2026-12-21",
+    "window": "Dec 21 · 20:50 UTC",
+    "visibility": "Global",
+    "type": "Orbital Event",
+    "effect": "solstice",
+    "parentBody": "Earth's 23.44° Axial Tilt",
+    "peakMetric": "Sun at -23.44° Declination",
+    "accent": "#fbbf24",
+    "notes": "Prime deep-sky imaging window in the Northern Hemisphere with maximum dark hours.",
+    "overview": "The December solstice marks the exact astronomical instant when Earth's North Pole tilts farthest away from the Sun—delivering the longest night of the year for northern observers and the height of summer in the Southern Hemisphere.",
+    "whyItHappens": "Earth's rotational axis is tilted by 23.44° relative to the plane of its orbit around the Sun (the ecliptic). Because this tilt stays pointed roughly toward Polaris as Earth orbits, once each year in December the Sun reaches its southernmost declination directly overhead at the Tropic of Capricorn (23.44° S). For observers in the Northern Hemisphere, the Sun traces its lowest, shortest arc across the daytime sky, creating extended astronomical twilight and maximum hours of darkness for deep-sky observing.",
+    "history": "The winter solstice is one of humanity's oldest tracked astronomical milestones. Over 5,000 years ago, Neolithic builders aligned the inner passage of Newgrange in Ireland so that a narrow beam of sunrise light illuminates the central chamber solely around the December solstice. Stonehenge in Britain, Karnak in Egypt, and Machu Picchu in Peru all incorporate solstice sightlines. The word 'solstice' comes from the Latin 'solstitium'—meaning 'the Sun stands still'—because the Sun's noon altitude pauses its southward drift for several days before reversing north.",
+    "howToObserve": [
+      "Track the Sun's low noon shadow—it is the longest midday shadow of the entire year in the Northern Hemisphere.",
+      "Take advantage of extended dark hours to image winter deep-sky classics: Orion Nebula (M42), Rosette Nebula, and the Pleiades.",
+      "Note the exact sunset point along your southwest horizon; it marks the southernmost reach of the Sun."
+    ],
+    "sources": [
+      {
+        "title": "NASA Earth Observatory — Seasons and Solstices",
+        "url": "https://science.nasa.gov/earth/"
+      }
+    ]
+  },
+  {
+    "slug": "jupiter-evening-altitude",
+    "title": "Jupiter at High Evening Altitude",
+    "date": "2026-12-28",
+    "window": "Late Dec · All night",
+    "visibility": "Global · Binoculars & telescopes",
+    "type": "Planetary",
+    "effect": "planet",
+    "parentBody": "Jupiter & Galilean Moons",
+    "peakMetric": "Magnitude -2.6 · ~46″ Disk",
+    "accent": "#fb923c",
+    "notes": "Ideal time to track Galilean moon shadow transits and Great Red Spot rotations.",
+    "overview": "Towering high above the horizon in the winter evening sky, Jupiter shines as the brightest planet-like beacon of the night, offering razor-sharp views through even modest amateur telescopes.",
+    "whyItHappens": "When Jupiter rides high along the northern ecliptic near opposition, its light passes through significantly less of Earth's turbulent atmosphere (lower airmass). That dramatically improves astronomical 'seeing', allowing backyard optics to resolve alternating ammonia cloud belts, festoons, the anticyclonic Great Red Spot, and crisp black pinprick shadows cast by Io, Europa, Ganymede, and Callisto onto Jupiter's cloud tops.",
+    "history": "In January 1610, Galileo Galilei aimed his newly built refracting telescope at Jupiter and noticed four tiny 'stars' lined up neatly on either side of the planet—changing positions night after night. Realizing they were moons orbiting Jupiter rather than Earth provided the decisive observational blow against the geocentric model of the universe. Sixty-six years later, in 1676, Ole Rømer timed eclipses of Jupiter's moon Io to make the first quantitative measurement of the finite speed of light.",
+    "howToObserve": [
+      "Even 10×50 binoculars clearly reveal all four Galilean moons strung out like tiny beads beside Jupiter.",
+      "A 4-inch or larger telescope at 120×–180× shows the North and South Equatorial Belts and the Great Red Spot.",
+      "Wait for Jupiter to climb above 45° altitude for the steadiest atmospheric viewing."
+    ],
+    "sources": [
+      {
+        "title": "NASA Science — Jupiter Overview & Missions",
+        "url": "https://science.nasa.gov/jupiter/"
+      }
+    ]
+  },
+  {
+    "slug": "quadrantid-meteor-shower",
+    "title": "Quadrantid Meteor Shower Sharp Peak",
+    "date": "2027-01-03",
+    "window": "Jan 3–4 · Pre-dawn hours",
+    "visibility": "Northern Hemisphere",
+    "type": "Meteor Shower",
+    "effect": "meteor-shower",
+    "parentBody": "Asteroid 2003 EH1",
+    "peakMetric": "Up to 80–120 meteors/hour (6-hr peak)",
+    "accent": "#c084fc",
+    "notes": "Brief 6-hour maximum known for bright blue fireballs.",
+    "overview": "Kicking off the new year, the Quadrantids rival the Perseids and Geminids in intensity—but compress their entire peak into a razor-sharp 6-hour window.",
+    "whyItHappens": "Earth slices almost perpendicularly across a very narrow, dense stream of debris left behind by near-Earth asteroid 2003 EH1 (widely suspected to be the dormant rocky core of an extinct comet). Because the stream is both narrow and steep relative to Earth's orbit, our planet passes through the core in only a few hours, producing intense bursts of bright blue-white fireballs for whichever longitude happens to be in pre-dawn darkness.",
+    "history": "The Quadrantids were first recorded in January 1825 by Antonio Brucalassi in Italy and independently noted by Adolphe Quetelet in 1839. Their unusual name comes from Quadrans Muralis ('the Mural Quadrant'), a constellation invented in 1795 by French astronomer Jérôme Lalande that was later dropped when the International Astronomical Union finalized the 88 modern constellations in 1922. Although the radiant now lies inside Boötes near the Big Dipper's handle, astronomers kept the historic 'Quadrantid' name. In 2003, astronomer Peter Jenniskens linked the shower to asteroid 2003 EH1—possibly the same comet observed by Chinese, Japanese, and Korean astronomers in 1490–1491.",
+    "howToObserve": [
+      "Target the final 2–3 hours before local dawn on January 3–4 when Boötes climbs high in the northeast.",
+      "Dress for deep winter temperatures—comfort is the key to staying out long enough to catch fireballs.",
+      "Look toward the darkest patch of sky overhead rather than staring directly at the radiant."
+    ],
+    "sources": [
+      {
+        "title": "NASA Science — Quadrantid Meteor Shower",
+        "url": "https://science.nasa.gov/solar-system/meteors-meteorites/quadrantids/"
+      }
+    ]
+  },
+  {
+    "slug": "northern-lights-aurora",
+    "title": "Northern Lights (Aurora Borealis) Geomagnetic Watch",
+    "date": "2026-12-18",
+    "window": "Active Solar Cycle 25 · Late evening to 2 AM",
+    "visibility": "High latitudes (and mid-latitudes during G3+ storms)",
+    "type": "Space Weather / Aurora",
+    "effect": "aurora",
+    "parentBody": "Solar Wind & Earth's Magnetosphere",
+    "peakMetric": "Kp 5–7 Geomagnetic Activity",
+    "accent": "#34d399",
+    "notes": "Shimmering curtains of emerald green and violet light triggered by solar coronal mass ejections.",
+    "overview": "When magnetized plasma hurled from the Sun strikes Earth's magnetic field, our upper atmosphere lights up in colossal curtains of dancing green, teal, and violet light known as the Aurora Borealis.",
+    "whyItHappens": "Solar flares and coronal mass ejections (CMEs) launch high-speed streams of charged electrons and protons toward Earth. Guided along Earth's magnetic field lines toward the polar ovals, these energetic particles collide with oxygen and nitrogen atoms 100–300 km above the ground. Excited oxygen atoms emit the iconic 557.7 nm emerald-green glow (and rare 630.0 nm crimson at higher altitudes), while molecular nitrogen adds shimmering blue and violet fringes along the lower edges of the auroral curtains.",
+    "history": "Human records of the aurora stretch back over 2,600 years to Babylonian cuneiform tablets (567 BCE) and ancient Chinese chronicles describing 'celestial dragons' in the northern sky. In 1619, Galileo Galilei coined the term 'Aurora Borealis' after Aurora, the Roman goddess of dawn, and Boreas, the Greek name for the north wind. During the famous Carrington Event of September 1859—the strongest geomagnetic storm in recorded history—auroras blazed so brightly that people read newspapers at midnight as far south as Cuba and Hawaii, while telegraph lines sparked from induced geomagnetic currents.",
+    "howToObserve": [
+      "Track real-time NOAA SWPC Kp-index forecasts and Bz magnetic field southward orientation.",
+      "Find an unobstructed northern horizon far from urban light pollution.",
+      "Even when faint to the naked eye, a smartphone or DSLR on a tripod (4–8s exposure, ISO 1600–3200) reveals vivid emerald and magenta colors."
+    ],
+    "sources": [
+      {
+        "title": "NOAA Space Weather Prediction Center — Aurora Dashboard",
+        "url": "https://www.swpc.noaa.gov/products/aurora-30-minute-forecast"
+      },
+      {
+        "title": "NASA Science — Aurora Overview",
+        "url": "https://science.nasa.gov/sun/auroras/"
+      }
+    ]
+  }
+]

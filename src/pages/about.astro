@@ -1,0 +1,423 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import profile from '../data/profile.json';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout
+  title="About the Author & Research Profile"
+  description="Meet Mandira, the PhD researcher behind Helios & Beyond, her astrophysics interests, contact details, and editorial standards."
+  articleTheme={{
+    mode: 'dark',
+    heroLayout: 'minimal',
+    autoFromImage: false,
+    background: '#080e22',
+    surface: '#111b3a',
+    accent: '#fbbf24',
+    fontStyle: 'editorial',
+  }}
+  ogImage="/images/mandira-profile.jpg"
+>
+  <!-- LIVING SOLAR-CORONA & CONSTELLATION BACKGROUND -->
+  <canvas id="about-bg-canvas" class="about-bg" aria-hidden="true"></canvas>
+
+  <section class="container about-shell">
+    <!-- Hero Profile Card -->
+    <div class="panel profile-hero">
+      <div class="portrait-frame">
+        <img
+          src={withBase('/images/mandira-profile.jpg')}
+          alt={`${profile.name} under the Milky Way`}
+          class="portrait-img"
+        />
+      </div>
+
+      <div class="profile-intro">
+        <span class="pill">PhD Research Scholar · Science Communicator</span>
+        <h1 class="profile-name">{profile.name}</h1>
+        <p class="profile-role">{profile.role}</p>
+        <p class="profile-inst mono">{profile.institute}</p>
+        <p class="profile-bio">{profile.bio}</p>
+
+        <div class="contact-grid">
+          <a href={`mailto:${profile.email}`} class="contact-chip">
+            <span class="mono contact-label">CONTACT EMAIL</span>
+            <span class="contact-val">{profile.email}</span>
+          </a>
+        </div>
+
+        <div class="social-row">
+          <a href={profile.links.linkedin} target="_blank" rel="noreferrer" class="btn btn-primary">
+            LinkedIn ↗
+          </a>
+          <a href={profile.links.x} target="_blank" rel="noreferrer" class="btn">
+            X / Twitter ↗
+          </a>
+          <a href={profile.links.scholar} target="_blank" rel="noreferrer" class="btn">
+            Google Scholar ↗
+          </a>
+          <a href={profile.links.orcid} target="_blank" rel="noreferrer" class="btn">
+            ORCID ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Column Details: Curiosity + Research Focus -->
+    <div class="about-grid">
+      <article class="panel about-card">
+        <span class="kicker">My Curiosity</span>
+        <h2 style="font-size: 1.75rem; margin: 0.45rem 0 0.9rem;">
+          Why I Built Helios &amp; Beyond
+        </h2>
+        <p class="about-text">{profile.curiosityStory}</p>
+        <p class="about-text" style="margin-bottom: 0;">
+          Every week I publish <strong>two focused dispatches</strong>. One breaks down a recent
+          astrophysics paper with a visual <strong>MindGraph</strong> and full citations, and the
+          other highlights upcoming sky events or original captures.
+        </p>
+      </article>
+
+      <aside class="panel about-card">
+        <span class="kicker">Research Profile</span>
+        <h2 style="font-size: 1.75rem; margin: 0.45rem 0 0.9rem;">
+          Areas of Focus
+        </h2>
+        <ul class="interest-list">
+          {profile.researchInterests.map((item) => (
+            <li>
+              <span class="bullet-star">◆</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+
+    <!-- Connect / Collaborate + Support (Buy Me a Coffee) -->
+    <div class="action-grid">
+      <div class="panel action-card">
+        <span class="kicker">Connect &amp; Collaborate</span>
+        <h2 style="font-size: 1.65rem; margin: 0.45rem 0 0.75rem;">
+          If you like my work, let’s connect or collaborate
+        </h2>
+        <p class="about-text">
+          Whether you are a fellow researcher, student, astrophotographer, or simply curious about
+          solar physics and the universe, I would love to hear from you. Reach out for research
+          collaborations, guest discussions, or space science ideas.
+        </p>
+        <div class="social-row">
+          <a href={`mailto:${profile.email}?subject=Collaboration%20with%20Helios%20%26%20Beyond`} class="btn btn-primary">
+            Email to Collaborate ✉
+          </a>
+          <a href={profile.links.x} target="_blank" rel="noreferrer" class="btn">
+            Message on X ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="panel action-card coffee-card">
+        <span class="kicker" style="color: #fde047;">Support Independent Science</span>
+        <h2 style="font-size: 1.65rem; margin: 0.45rem 0 0.75rem;">
+          Buy Me a Coffee ☕
+        </h2>
+        <p class="about-text">
+          Helios &amp; Beyond is 100% free and ad-free. If my research breakdowns, MindGraphs, or
+          sky guides sparked your curiosity, you can support late-night writing and stargazing with
+          a coffee.
+        </p>
+        <div class="social-row">
+          <a
+            href={profile.links.buyMeACoffee}
+            target="_blank"
+            rel="noreferrer"
+            class="btn coffee-btn"
+          >
+            ☕ Buy Me a Coffee ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // EXECUTIVE 3D SOLAR MHD MAGNETIC WAVE RIBBONS (NO SPHERES)
+  const canvas = document.getElementById('about-bg-canvas') as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let mx = 0, my = 0, curX = 0, curY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX / window.innerWidth - 0.5;
+      my = e.clientY / window.innerHeight - 0.5;
+    });
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function draw() {
+      if (!ctx) return;
+      const t = performance.now() * 0.001;
+      curX += (mx - curX) * 0.045;
+      curY += (my - curY) * 0.045;
+
+      // Executive deep obsidian-navy backdrop
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#060a17');
+      bg.addColorStop(0.55, '#0b1328');
+      bg.addColorStop(1, '#090c1a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle warm champagne-gold ambient glow along lower wave horizon
+      const glow = ctx.createRadialGradient(W * 0.72, H * 0.65, 20, W * 0.72, H * 0.65, W * 0.52);
+      glow.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+      glow.addColorStop(0.5, 'rgba(56, 189, 248, 0.06)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // 3D Sweeping MHD Magnetic Flux Ribbons (22 layered 3D perspective field lines)
+      const lines = 22;
+      const segs = 68;
+      for (let l = 0; l < lines; l++) {
+        const depth = l / (lines - 1); // 0 = far, 1 = near
+        const perspY = H * (0.28 + depth * 0.68) + curY * (depth * 55 - 20);
+        const amp = (28 + depth * 52) * (1 + Math.abs(curX) * 0.25);
+
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const x = -40 + u * (W + 80);
+          const wave1 = Math.sin(u * 5.2 + t * 0.75 + depth * 3.1 + curX * 2.2) * amp;
+          const wave2 = Math.cos(u * 9.5 - t * 0.5 + depth * 4.5) * (amp * 0.28);
+          const y = perspY + wave1 + wave2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        const isGold = l % 3 !== 0;
+        const alpha = 0.09 + depth * 0.36;
+        ctx.strokeStyle = isGold
+          ? `rgba(251, 191, 36, ${alpha})`
+          : `rgba(125, 211, 252, ${alpha * 0.85})`;
+        ctx.lineWidth = 0.8 + depth * 1.4;
+        ctx.stroke();
+      }
+
+      // Luminous plasma packets gliding smoothly along select magnetic field lines
+      for (let p = 0; p < 8; p++) {
+        const l = p * 2 + 4;
+        const depth = l / (lines - 1);
+        const u = ((t * (0.14 + (p % 3) * 0.05) + p * 0.23) % 1);
+        const x = -40 + u * (W + 80);
+        const perspY = H * (0.28 + depth * 0.68) + curY * (depth * 55 - 20);
+        const amp = (28 + depth * 52) * (1 + Math.abs(curX) * 0.25);
+        const y =
+          perspY +
+          Math.sin(u * 5.2 + t * 0.75 + depth * 3.1 + curX * 2.2) * amp +
+          Math.cos(u * 9.5 - t * 0.5 + depth * 4.5) * (amp * 0.28);
+
+        const pg = ctx.createRadialGradient(x, y, 0.5, x, y, 14);
+        pg.addColorStop(0, '#fffbeb');
+        pg.addColorStop(0.4, 'rgba(251, 191, 36, 0.7)');
+        pg.addColorStop(1, 'transparent');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(x, y, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+</script>
+
+<style>
+  .about-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+  .about-shell {
+    position: relative;
+    z-index: 2;
+    padding-top: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .about-shell .panel {
+    background: linear-gradient(155deg, rgba(16, 26, 54, 0.68), rgba(8, 13, 30, 0.74));
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    border-top: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  .profile-hero {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 2.2rem;
+    padding: 2.2rem;
+    align-items: center;
+  }
+  .portrait-frame {
+    width: 220px;
+    aspect-ratio: 4 / 5;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.75), 0 0 28px rgba(251, 191, 36, 0.18);
+    background: #070c1c;
+  }
+  .portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+  }
+  .profile-name {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0.65rem 0 0.25rem;
+    color: #ffffff;
+  }
+  .profile-role {
+    font-size: 1.15rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin: 0 0 0.35rem;
+  }
+  .profile-inst {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0 0 1.1rem;
+  }
+  .profile-bio {
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    max-width: 68ch;
+    margin: 0 0 1.4rem;
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.4rem;
+    max-width: 340px;
+  }
+  .contact-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem 1.05rem;
+    border-radius: 10px;
+    background: rgba(7, 11, 28, 0.65);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+  }
+  .contact-chip:hover {
+    border-color: var(--accent);
+    opacity: 1;
+  }
+  .contact-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+  .contact-val {
+    font-size: 0.94rem;
+    font-weight: 500;
+    word-break: break-all;
+  }
+  .social-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.75rem;
+  }
+  .about-card {
+    padding: 1.9rem;
+  }
+  .about-text {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.75;
+    margin: 0 0 1rem;
+  }
+  .interest-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .interest-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    color: var(--text-primary);
+    font-size: 0.96rem;
+  }
+  .bullet-star {
+    color: var(--accent);
+    font-size: 0.75rem;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem;
+  }
+  .action-card {
+    padding: 1.95rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .coffee-card {
+    border-color: rgba(251, 191, 36, 0.35);
+    background: linear-gradient(155deg, rgba(42, 30, 12, 0.72), rgba(14, 18, 38, 0.8)) !important;
+  }
+  .coffee-btn {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #0b0e18;
+    border: none;
+    font-weight: 700;
+  }
+  .coffee-btn:hover {
+    filter: brightness(1.08);
+    color: #0b0e18;
+  }
+
+  @media (max-width: 780px) {
+    .profile-hero,
+    .about-grid,
+    .action-grid {
+      grid-template-columns: 1fr;
+    }
+    .portrait-frame {
+      width: 180px;
+    }
+  }
+</style>

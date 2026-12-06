@@ -1,0 +1,498 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CitationsPanel from '../../components/CitationsPanel.astro';
+import ResearchMindGraph from '../../components/ResearchMindGraph.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { CATEGORY_LABELS, EVIDENCE_LABELS } from '../../lib/themes';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { data } = article;
+const { Content } = await render(article);
+
+const evidence = EVIDENCE_LABELS[data.evidenceLevel];
+const dateStr = data.publishedAt.toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
+const layout = data.articleTheme.heroLayout;
+
+const shareUrl = encodeURIComponent(
+  new URL(`/articles/${article.id}`, Astro.site ?? 'https://example.github.io').toString()
+);
+const shareText = encodeURIComponent(`${data.title} — ${data.subtitle}`);
+
+const allArticles = await getCollection('articles');
+const related = allArticles
+  .filter((a) => a.id !== article.id)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 2);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  articleTheme={data.articleTheme}
+  ogType="article"
+  ogImage={data.image}
+  publishedAt={data.publishedAt}
+>
+  <article>
+    <!-- HERO LAYOUT 1: CINEMATIC FULL-BLEED -->
+    {layout === 'cinematic' && (
+      <header class="hero-cinematic">
+        <img
+          src={withBase(data.image)}
+          alt={data.title}
+          data-theme-source="true"
+          class="hero-cinematic-img"
+        />
+        <div class="hero-cinematic-scrim" aria-hidden="true"></div>
+        <div class="container hero-cinematic-inner">
+          <div class="meta-row">
+            <a href={withBase('/')} class="pill pill-subtle" style="background: rgba(9,10,13,0.55); color:#f4f4f1;">
+              ← Dispatches
+            </a>
+            <span class="pill">{CATEGORY_LABELS[data.category]}</span>
+            <span class="pill pill-subtle" style="background: rgba(9,10,13,0.55); color:#f4f4f1;" title={evidence.desc}>
+              {evidence.label}
+            </span>
+          </div>
+          <h1 class="hero-title-light">{data.title}</h1>
+          <p class="hero-sub-light">{data.subtitle}</p>
+          <div class="byline mono" style="color: rgba(244,244,241,0.75);">
+            <span>{dateStr}</span>
+            <span>·</span>
+            <span>{data.readingTime}</span>
+            {data.sources.length > 0 && (
+              <>
+                <span>·</span>
+                <a href="#citations" style="color: var(--accent);">
+                  {data.sources.length} primary sources
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+    )}
+
+    {layout === 'cinematic' && (data.imageCaption || data.imageCredit) && (
+      <div class="container photo-caption-bar">
+        <span>{data.imageCaption}</span>
+        {data.imageCredit && (
+          <span class="mono">
+            Credit: {data.imageSourceUrl ? (
+              <a href={data.imageSourceUrl} target="_blank" rel="noreferrer">{data.imageCredit}</a>
+            ) : (
+              data.imageCredit
+            )}
+          </span>
+        )}
+      </div>
+    )}
+
+    <!-- HERO LAYOUT 2: EDITORIAL SPLIT (50/50 MAGAZINE) -->
+    {layout === 'split' && (
+      <header class="container hero-split">
+        <div class="hero-split-text">
+          <div class="meta-row">
+            <a href={withBase('/')} class="pill pill-subtle">← Dispatches</a>
+            <span class="pill">{CATEGORY_LABELS[data.category]}</span>
+            <span class="pill pill-subtle" title={evidence.desc}>{evidence.label}</span>
+          </div>
+          <h1 class="article-title">{data.title}</h1>
+          <p class="article-subtitle">{data.subtitle}</p>
+          <div class="byline mono">
+            <span>{dateStr}</span>
+            <span>·</span>
+            <span>{data.readingTime}</span>
+            {data.sources.length > 0 && (
+              <>
+                <span>·</span>
+                <a href="#citations">{data.sources.length} primary sources</a>
+              </>
+            )}
+          </div>
+        </div>
+
+        <figure class="hero-split-figure">
+          <img src={withBase(data.image)} alt={data.title} data-theme-source="true" />
+          {(data.imageCaption || data.imageCredit) && (
+            <figcaption>
+              <span>{data.imageCaption}</span>
+              {data.imageCredit && <span class="mono">Credit: {data.imageCredit}</span>}
+            </figcaption>
+          )}
+        </figure>
+      </header>
+    )}
+
+    <!-- HERO LAYOUT 3: MINIMAL SCIENCE JOURNAL -->
+    {layout === 'minimal' && (
+      <header class="container-narrow hero-minimal">
+        <div class="meta-row">
+          <a href={withBase('/')} class="pill pill-subtle">← Dispatches</a>
+          <span class="pill">{CATEGORY_LABELS[data.category]}</span>
+          <span class="pill pill-subtle" title={evidence.desc}>{evidence.label}</span>
+        </div>
+        <h1 class="article-title">{data.title}</h1>
+        <p class="article-subtitle">{data.subtitle}</p>
+        <div class="byline mono" style="margin-bottom: 2rem;">
+          <span>{dateStr}</span>
+          <span>·</span>
+          <span>{data.readingTime}</span>
+          {data.sources.length > 0 && (
+            <>
+              <span>·</span>
+              <a href="#citations">{data.sources.length} primary sources</a>
+            </>
+          )}
+        </div>
+
+        <figure class="hero-minimal-figure">
+          <img src={withBase(data.image)} alt={data.title} data-theme-source="true" />
+          {(data.imageCaption || data.imageCredit) && (
+            <figcaption>
+              <span>{data.imageCaption}</span>
+              {data.imageCredit && <span class="mono">Credit: {data.imageCredit}</span>}
+            </figcaption>
+          )}
+        </figure>
+      </header>
+    )}
+
+    <!-- ARTICLE BODY -->
+    <div class="container-narrow article-main">
+      {data.mindGraph && (
+        <ResearchMindGraph
+          central={data.mindGraph.central}
+          subtitle={data.mindGraph.subtitle}
+          branches={data.mindGraph.branches}
+        />
+      )}
+
+      {data.keyTakeaways.length > 0 && (
+        <aside class="panel takeaways-box">
+          <div class="kicker" style="margin-bottom: 0.75rem;">Key Findings</div>
+          <ul>
+            {data.keyTakeaways.map((point) => (
+              <li>{point}</li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      {data.captureSpecs && (
+        <aside class="panel capture-specs">
+          <div class="kicker" style="margin-bottom: 0.9rem;">Acquisition & Capture Specs</div>
+          <dl class="specs-grid">
+            <div>
+              <dt>Target</dt>
+              <dd>{data.captureSpecs.target}</dd>
+            </div>
+            {data.captureSpecs.coordinates && (
+              <div>
+                <dt>RA / Dec</dt>
+                <dd class="mono">{data.captureSpecs.coordinates}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Optics</dt>
+              <dd>{data.captureSpecs.telescope}</dd>
+            </div>
+            <div>
+              <dt>Camera</dt>
+              <dd>{data.captureSpecs.camera}</dd>
+            </div>
+            <div>
+              <dt>Integration</dt>
+              <dd class="mono">{data.captureSpecs.exposure}</dd>
+            </div>
+            {data.captureSpecs.filters && (
+              <div>
+                <dt>Filters</dt>
+                <dd>{data.captureSpecs.filters}</dd>
+              </div>
+            )}
+            {data.captureSpecs.bortle && (
+              <div>
+                <dt>Sky Quality</dt>
+                <dd>{data.captureSpecs.bortle}</dd>
+              </div>
+            )}
+            {data.captureSpecs.location && (
+              <div>
+                <dt>Location</dt>
+                <dd>{data.captureSpecs.location}</dd>
+              </div>
+            )}
+          </dl>
+        </aside>
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <!-- Share & Social Bar -->
+      <div class="share-bar panel">
+        <div>
+          <div style="font-weight: 600;">Share this dispatch</div>
+          <div style="font-size: 0.84rem; color: var(--text-muted);">
+            Ready for X threads & LinkedIn astronomy discussions.
+          </div>
+        </div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+          <a
+            class="btn"
+            href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Post on X ↗
+          </a>
+          <a
+            class="btn"
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            LinkedIn ↗
+          </a>
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="copy-summary-btn"
+            data-summary={`${data.title}\n\n${data.keyTakeaways.map((k, i) => `${i + 1}. ${k}`).join('\n')}\n\nFull breakdown + primary citations:`}
+          >
+            Copy Summary
+          </button>
+        </div>
+      </div>
+
+      <CitationsPanel sources={data.sources} />
+    </div>
+
+    {related.length > 0 && (
+      <section class="container" style="margin-top: 5rem;">
+        <div class="kicker" style="margin-bottom: 0.4rem;">Continue Reading</div>
+        <h2 style="font-size: 1.85rem; margin-bottom: 1.5rem;">More from Helios &amp; Beyond</h2>
+        <div class="related-grid">
+          {related.map((item) => (
+            <ArticleCard article={item} />
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+
+<script>
+  const copyBtn = document.getElementById('copy-summary-btn');
+  copyBtn?.addEventListener('click', async () => {
+    const summary = copyBtn.getAttribute('data-summary') || '';
+    const full = `${summary} ${window.location.href}`;
+    try {
+      await navigator.clipboard.writeText(full);
+      const orig = copyBtn.textContent;
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(() => {
+        copyBtn.textContent = orig;
+      }, 1800);
+    } catch {
+      copyBtn.textContent = 'Copy failed';
+    }
+  });
+</script>
+
+<style>
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.15rem;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Cinematic Hero */
+  .hero-cinematic {
+    position: relative;
+    min-height: 74vh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .hero-cinematic-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-cinematic-scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--hero-scrim);
+  }
+  .hero-cinematic-inner {
+    position: relative;
+    z-index: 2;
+    padding: 5rem 0 3rem;
+  }
+  .hero-title-light {
+    font-size: clamp(2.1rem, 4.8vw, 3.8rem);
+    color: #f8f8f5;
+    max-width: 20ch;
+    margin-bottom: 0.8rem;
+  }
+  .hero-sub-light {
+    font-size: 1.16rem;
+    color: rgba(244, 244, 241, 0.84);
+    max-width: 60ch;
+    margin: 0 0 1.2rem;
+  }
+  .photo-caption-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Split Hero */
+  .hero-split {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 2.5rem;
+    align-items: center;
+    padding: 3.5rem 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-split-figure {
+    margin: 0;
+  }
+  .hero-split-figure img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .hero-split-figure figcaption,
+  .hero-minimal-figure figcaption {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: 0.65rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* Minimal Hero */
+  .hero-minimal {
+    padding-top: 3.5rem;
+  }
+  .hero-minimal-figure {
+    margin: 0;
+  }
+  .hero-minimal-figure img {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .article-title {
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    margin-bottom: 0.8rem;
+  }
+  .article-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    margin: 0 0 1.25rem;
+  }
+
+  .article-main {
+    padding-top: 2.6rem;
+  }
+  .takeaways-box {
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 2.2rem;
+    border-left: 3px solid var(--accent);
+  }
+  .takeaways-box ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--text-primary);
+  }
+  .takeaways-box li {
+    margin-bottom: 0.45rem;
+  }
+  .capture-specs {
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 2.2rem;
+  }
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+  .specs-grid dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .specs-grid dd {
+    margin: 0.2rem 0 0;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.92rem;
+  }
+  .share-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    margin-top: 2.8rem;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.75rem;
+  }
+
+  @media (max-width: 860px) {
+    .hero-split {
+      grid-template-columns: 1fr;
+      padding-top: 2.2rem;
+    }
+  }
+</style>

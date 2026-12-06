@@ -1,0 +1,345 @@
+---
+interface Props {
+  effect: 'meteor-shower' | 'aurora' | 'solstice' | 'planet' | 'eclipse';
+  accent?: string;
+}
+
+const { effect, accent = '#60a5fa' } = Astro.props;
+---
+
+<div class="phenom-backdrop" aria-hidden="true">
+  <canvas id="phenom-canvas" data-effect={effect} data-accent={accent}></canvas>
+</div>
+
+<script>
+  const canvas = document.getElementById('phenom-canvas') as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const effect = canvas.dataset.effect || 'meteor-shower';
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const stars: { x: number; y: number; r: number; a: number; tw: number }[] = [];
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const rect = canvas.getBoundingClientRect();
+      W = rect.width;
+      H = rect.height;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars.length = 0;
+      for (let i = 0; i < 180; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.5 + 0.3,
+          a: Math.random() * 0.75 + 0.25,
+          tw: Math.random() * 0.03 + 0.008,
+        });
+      }
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // State for Meteor Shower
+    const meteors: {
+      x: number; y: number; vx: number; vy: number; len: number; life: number; color: string; width: number;
+    }[] = [];
+    const meteorColors = ['#e0f2fe', '#7dd3fc', '#fef08a', '#c4b5fd', '#6ee7b7'];
+
+    function spawnMeteor() {
+      // Radiate loosely from upper-right radiant
+      const rx = W * 0.72 + (Math.random() - 0.5) * W * 0.55;
+      const ry = -20 + Math.random() * H * 0.35;
+      const angle = Math.PI * (0.68 + (Math.random() - 0.5) * 0.14);
+      const speed = 9 + Math.random() * 11;
+      const isFireball = Math.random() < 0.18;
+      meteors.push({
+        x: rx,
+        y: ry,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: isFireball ? 130 + Math.random() * 90 : 55 + Math.random() * 65,
+        life: 1,
+        color: isFireball ? '#fde68a' : meteorColors[Math.floor(Math.random() * meteorColors.length)],
+        width: isFireball ? 3.2 : 1.7,
+      });
+    }
+
+    function drawStars(t: number) {
+      if (!ctx) return;
+      for (const s of stars) {
+        const alpha = (0.3 + 0.7 * Math.abs(Math.sin(t * s.tw * 18 + s.x))) * s.a;
+        ctx.fillStyle = `rgba(235, 244, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function render() {
+      if (!ctx) return;
+      const t = performance.now() * 0.001;
+      ctx.clearRect(0, 0, W, H);
+
+      if (effect === 'meteor-shower') {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#040817');
+        bg.addColorStop(0.65, '#091533');
+        bg.addColorStop(1, '#091126');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        drawStars(t);
+
+        // Frequent meteors!
+        if (Math.random() < 0.11 && meteors.length < 18) spawnMeteor();
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          const spd = Math.hypot(m.vx, m.vy) || 1;
+          const tx = m.x - (m.vx / spd) * m.len;
+          const ty = m.y - (m.vy / spd) * m.len;
+
+          const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+          grad.addColorStop(0, m.color);
+          grad.addColorStop(0.35, `rgba(125, 211, 252, ${m.life * 0.55})`);
+          grad.addColorStop(1, 'transparent');
+
+          ctx.save();
+          ctx.globalAlpha = m.life;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = m.width;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+
+          // Bright meteor head
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.width * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= 0.015;
+          if (m.life <= 0 || m.y > H + 80 || m.x < -120) meteors.splice(i, 1);
+        }
+      } else if (effect === 'aurora') {
+        // Deep Arctic sky
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#030916');
+        bg.addColorStop(0.6, '#071b24');
+        bg.addColorStop(1, '#06111c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        drawStars(t);
+
+        // Shimmering vertical curtains of Northern Lights (Aurora Borealis)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const ribbons = [
+          { yBase: H * 0.34, amp: 38, freq: 0.0045, speed: 0.7, h: 190, c1: 'rgba(16, 185, 129, 0.42)', c2: 'rgba(52, 211, 153, 0.08)', c3: 'rgba(139, 92, 246, 0.22)' },
+          { yBase: H * 0.28, amp: 52, freq: 0.0032, speed: -0.5, h: 220, c1: 'rgba(45, 212, 191, 0.36)', c2: 'rgba(34, 197, 94, 0.14)', c3: 'rgba(192, 132, 252, 0.24)' },
+          { yBase: H * 0.42, amp: 28, freq: 0.006, speed: 0.95, h: 150, c1: 'rgba(52, 211, 153, 0.32)', c2: 'rgba(16, 185, 129, 0.05)', c3: 'rgba(232, 121, 249, 0.18)' },
+        ];
+
+        for (const rib of ribbons) {
+          for (let x = 0; x < W; x += 6) {
+            const wave =
+              Math.sin(x * rib.freq + t * rib.speed) * rib.amp +
+              Math.cos(x * rib.freq * 1.9 - t * rib.speed * 0.6) * (rib.amp * 0.45);
+            const yTop = rib.yBase + wave - rib.h * 0.6;
+            const yBot = rib.yBase + wave + rib.h * 0.5;
+            const shimmer = 0.65 + 0.35 * Math.sin(x * 0.025 + t * 2.1);
+
+            const grad = ctx.createLinearGradient(x, yTop, x, yBot);
+            grad.addColorStop(0, 'transparent');
+            grad.addColorStop(0.28, rib.c3);
+            grad.addColorStop(0.68, rib.c1);
+            grad.addColorStop(1, 'transparent');
+
+            ctx.globalAlpha = shimmer;
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, yTop, 7, yBot - yTop);
+          }
+        }
+        ctx.restore();
+
+        // Crisp dark Arctic mountain silhouette along bottom
+        ctx.fillStyle = '#050b16';
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, H * 0.86);
+        ctx.lineTo(W * 0.16, H * 0.78);
+        ctx.lineTo(W * 0.31, H * 0.85);
+        ctx.lineTo(W * 0.48, H * 0.74);
+        ctx.lineTo(W * 0.67, H * 0.84);
+        ctx.lineTo(W * 0.84, H * 0.76);
+        ctx.lineTo(W, H * 0.83);
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+      } else if (effect === 'solstice') {
+        // Golden winter twilight + low solstice solar arc
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#070f24');
+        bg.addColorStop(0.6, '#1a2244');
+        bg.addColorStop(0.88, '#4a291a');
+        bg.addColorStop(1, '#091126');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        drawStars(t);
+
+        // Dashed solstice ecliptic arc
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.setLineDash([5, 7]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 1.12, Math.min(W * 0.46, H * 0.75), Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.restore();
+
+        // Low glowing solstice Sun drifting gently along arc
+        const sx = W * 0.5 + Math.sin(t * 0.35) * Math.min(W * 0.22, 180);
+        const sy = H * 0.68 - Math.cos(t * 0.35) * 42;
+        const glow = ctx.createRadialGradient(sx, sy, 6, sx, sy, 140);
+        glow.addColorStop(0, '#fffbeb');
+        glow.addColorStop(0.2, 'rgba(251, 191, 36, 0.85)');
+        glow.addColorStop(0.55, 'rgba(234, 88, 12, 0.25)');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 140, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 22, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (effect === 'planet') {
+        // Deep space + 3D banded Jupiter + 4 orbiting Galilean moons
+        const bg = ctx.createRadialGradient(W * 0.72, H * 0.45, 20, W * 0.5, H * 0.5, W * 0.8);
+        bg.addColorStop(0, '#1a1a3a');
+        bg.addColorStop(1, '#050817');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        drawStars(t);
+
+        const cx = W * 0.72;
+        const cy = H * 0.5;
+        const r = Math.min(W, H) * 0.22;
+
+        // Moons orbital line
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r * 3.1, r * 0.45, -0.14, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const moons = [
+          { name: 'Io', dist: 1.55, spd: 1.4, size: 3.4, color: '#fde047' },
+          { name: 'Europa', dist: 2.0, spd: 0.95, size: 3.0, color: '#e2e8f0' },
+          { name: 'Ganymede', dist: 2.55, spd: 0.65, size: 4.2, color: '#cbd5e1' },
+          { name: 'Callisto', dist: 3.05, spd: 0.42, size: 3.6, color: '#94a3b8' },
+        ];
+
+        // Back moons
+        moons.forEach((m, idx) => {
+          const ang = t * m.spd + idx * 1.7;
+          if (Math.sin(ang) < 0) {
+            const mx = cx + Math.cos(ang) * r * m.dist;
+            const my = cy + Math.sin(ang) * r * 0.42 - Math.cos(ang) * r * 0.14;
+            ctx.fillStyle = m.color;
+            ctx.beginPath();
+            ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Jupiter sphere + bands
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        const jg = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.3, r * 0.1, cx, cy, r);
+        jg.addColorStop(0, '#fef3c7');
+        jg.addColorStop(0.55, '#c2783a');
+        jg.addColorStop(1, '#2b1408');
+        ctx.fillStyle = jg;
+        ctx.fill();
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(255, 245, 224, 0.24)';
+        ctx.fillRect(cx - r, cy - r * 0.55, r * 2, r * 0.22);
+        ctx.fillStyle = 'rgba(154, 52, 18, 0.35)';
+        ctx.fillRect(cx - r, cy - r * 0.15, r * 2, r * 0.24);
+        ctx.fillStyle = 'rgba(255, 245, 224, 0.2)';
+        ctx.fillRect(cx - r, cy + r * 0.28, r * 2, r * 0.18);
+
+        // Moving Great Red Spot
+        const grsX = cx + Math.sin(t * 0.45) * r * 0.65;
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(grsX, cy + r * 0.22, r * 0.22, r * 0.13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Front moons
+        moons.forEach((m, idx) => {
+          const ang = t * m.spd + idx * 1.7;
+          if (Math.sin(ang) >= 0) {
+            const mx = cx + Math.cos(ang) * r * m.dist;
+            const my = cy + Math.sin(ang) * r * 0.42 - Math.cos(ang) * r * 0.14;
+            ctx.fillStyle = m.color;
+            ctx.beginPath();
+            ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      } else {
+        // Eclipse fallback
+        ctx.fillStyle = '#040712';
+        ctx.fillRect(0, 0, W, H);
+        drawStars(t);
+        const cx = W * 0.5, cy = H * 0.5;
+        const glow = ctx.createRadialGradient(cx, cy, 48, cx, cy, 130);
+        glow.addColorStop(0, '#fde68a');
+        glow.addColorStop(0.45, 'rgba(245, 158, 11, 0.35)');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 130, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#040712';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    render();
+  }
+</script>
+
+<style>
+  .phenom-backdrop {
+    position: relative;
+    width: 100%;
+    height: clamp(280px, 44vh, 420px);
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  #phenom-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

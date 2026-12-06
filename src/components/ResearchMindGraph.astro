@@ -1,0 +1,231 @@
+---
+interface MindGraphBranch {
+  title: string;
+  color: string;
+  nodes: string[];
+}
+
+interface Props {
+  central: string;
+  subtitle?: string;
+  branches: MindGraphBranch[];
+}
+
+const { central, subtitle = 'Visual Concept Map — hover or tap a branch to focus', branches } = Astro.props;
+const leftBranches = branches.filter((_, i) => i % 2 === 0);
+const rightBranches = branches.filter((_, i) => i % 2 === 1);
+---
+
+<section class="panel mindgraph-box" aria-label="Research MindGraph">
+  <div class="mg-header">
+    <div>
+      <span class="kicker">Research MindGraph</span>
+      <h2 class="mg-heading">Understand This Paper in 10 Seconds</h2>
+    </div>
+    <span class="mono mg-hint">{subtitle}</span>
+  </div>
+
+  <div class="mg-canvas">
+    <!-- Left Branches -->
+    <div class="mg-col mg-left">
+      {leftBranches.map((b, idx) => (
+        <div class="mg-branch" style={`--branch-color: ${b.color};`} data-mg-branch={`L${idx}`}>
+          <div class="mg-branch-head">
+            <span class="mg-dot"></span>
+            <strong>{b.title}</strong>
+          </div>
+          <div class="mg-nodes">
+            {b.nodes.map((node) => (
+              <span class="mg-node">{node}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Center Core Node with Decorative SVG Connectors -->
+    <div class="mg-center-wrap">
+      <svg class="mg-lines" viewBox="0 0 180 240" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,55 C55,55 45,120 90,120" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="2" fill="none" />
+        <path d="M0,185 C55,185 45,120 90,120" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="2" fill="none" />
+        <path d="M180,55 C125,55 135,120 90,120" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="2" fill="none" />
+        <path d="M180,185 C125,185 135,120 90,120" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="2" fill="none" />
+      </svg>
+
+      <div class="mg-hub">
+        <span class="mono mg-hub-tag">CORE TOPIC</span>
+        <div class="mg-hub-title">{central}</div>
+      </div>
+    </div>
+
+    <!-- Right Branches -->
+    <div class="mg-col mg-right">
+      {rightBranches.map((b, idx) => (
+        <div class="mg-branch" style={`--branch-color: ${b.color};`} data-mg-branch={`R${idx}`}>
+          <div class="mg-branch-head">
+            <span class="mg-dot"></span>
+            <strong>{b.title}</strong>
+          </div>
+          <div class="mg-nodes">
+            {b.nodes.map((node) => (
+              <span class="mg-node">{node}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.mindgraph-box').forEach((box) => {
+    const branches = box.querySelectorAll('.mg-branch');
+    branches.forEach((br) => {
+      br.addEventListener('mouseenter', () => {
+        branches.forEach((other) => {
+          other.classList.toggle('is-dimmed', other !== br);
+        });
+      });
+      br.addEventListener('mouseleave', () => {
+        branches.forEach((other) => other.classList.remove('is-dimmed'));
+      });
+    });
+  });
+</script>
+
+<style>
+  .mindgraph-box {
+    padding: 1.65rem 1.75rem;
+    margin: 2rem 0 2.5rem;
+  }
+  .mg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .mg-heading {
+    font-size: 1.45rem;
+    margin: 0.3rem 0 0;
+  }
+  .mg-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .mg-canvas {
+    display: grid;
+    grid-template-columns: 1fr 190px 1fr;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .mg-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .mg-center-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 210px;
+  }
+  .mg-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .mg-hub {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 1rem 1.05rem;
+    border-radius: 16px;
+    background: var(--bg-base);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 28%, transparent);
+    max-width: 168px;
+  }
+  .mg-hub-tag {
+    display: block;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  .mg-hub-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .mg-branch {
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--branch-color) 10%, var(--bg-base));
+    border: 1px solid color-mix(in srgb, var(--branch-color) 42%, transparent);
+    transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+  }
+  .mg-branch:hover {
+    transform: translateY(-2px);
+    border-color: var(--branch-color);
+  }
+  .mg-branch.is-dimmed {
+    opacity: 0.48;
+  }
+  .mg-branch-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+  }
+  .mg-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--branch-color);
+    box-shadow: 0 0 8px var(--branch-color);
+    flex-shrink: 0;
+  }
+  .mg-nodes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .mg-node {
+    font-size: 0.78rem;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 820px) {
+    .mg-canvas {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .mg-center-wrap {
+      order: -1;
+      min-height: auto;
+    }
+    .mg-lines {
+      display: none;
+    }
+    .mg-hub {
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+</style>
