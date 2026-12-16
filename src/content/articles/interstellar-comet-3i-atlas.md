@@ -6,7 +6,7 @@ publishedAt: 2026-12-05
 category: news
 evidenceLevel: observatory
 readingTime: "5 min read"
-featured: true
+featured: false
 image: "/images/comet-nasa.jpg"
 imageCaption: "Infrared comet imaging helps astronomers measure icy nuclei and dust tails across the Solar System and beyond."
 imageCredit: "NASA / JPL-Caltech (PIA23792)"
